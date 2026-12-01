@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The build needs these at compile time; neither is a secret (the anon key is public
+  # and every table is behind RLS). Server-only secrets never appear in this file.
+  VITE_SUPABASE_URL: http://localhost:54321
+  VITE_SUPABASE_ANON_KEY: ci-anon-key
+
+jobs:
+  checks:
+    name: typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck every package
+        run: pnpm -r typecheck
+      - name: Engine, contracts and web unit tests
+        run: pnpm -r test
+      - name: Build the web app and enforce the first-route budget
+        run: pnpm --filter @slr/web build
+      # `pnpm --filter @slr/web build` already runs scan-bundle.mjs, which decodes every
+      # JWT in the served files and refuses any role other than "anon", plus any PEM key.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 5
+
+  database:
+    name: schema and integrity
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install psql 16
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply migrations and run the integrity tests
+        run: bash supabase/tests/run.sh
+
+  e2e:
+    name: Playwright at 390 x 844
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --filter @slr/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @slr/web build
+      - run: pnpm --filter @slr/web e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Advisory: a new disclosure must not block an unrelated change.
+      - run: pnpm audit --audit-level high || true
+
+  secrets:
+    name: no server secret reaches the browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Refuse a VITE_-prefixed server secret in anything that ships or sets env
+        run: |
+          set -euo pipefail
+          # VITE_ values are compiled into the bundle, so a server secret behind that
+          # prefix would ship to every visitor. Scanned: application source, env files
+          # and workflows. Test files are excluded by path because the guard's own test
+          # asserts on these exact strings; the built bundle is checked separately below.
+          hits=$(git ls-files -z \
+                 | grep -zvE '(^|/)(test|tests|e2e)/' \
+                 | xargs -0 grep -InE 'VITE_[A-Z_]*(SERVICE_ROLE|TICK_SECRET|VAPID_PRIVATE|R2_SECRET|BACKUP_AGE)' \
+                 || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::a server-only secret is exposed under a VITE_ prefix"
+            exit 1
+          fi
+          echo "ok: no server secret is exposed to the frontend"
+      - name: Refuse a committed .env
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '^\.env$|^\.env\.(local|production)$'; then
+            echo "::error::an environment file with real values is committed"
+            exit 1
+          fi
+          echo "ok: only .env.example is tracked"

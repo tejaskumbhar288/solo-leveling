@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p . && vite build && node scripts/check-budget.mjs",
+    "build": "tsc --noEmit -p . && vite build && node scripts/check-budget.mjs && node scripts/scan-bundle.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "budget": "node scripts/check-budget.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "scan": "node scripts/scan-bundle.mjs"
   },
   "dependencies": {
     "@slr/contracts": "workspace:*",

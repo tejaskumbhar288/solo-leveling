@@ -8,3 +8,5 @@ export * from './scaling';
 export * from './achievements';
 export * from './finalize';
 export * from './gates';
+export * from './challenges';
+export * from './dormant';

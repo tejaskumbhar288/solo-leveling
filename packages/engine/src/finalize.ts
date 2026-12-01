@@ -14,6 +14,8 @@ import type { ScalingState } from './scaling';
 import { initialScaling, onSession } from './scaling';
 import type { Counters, UnlockRecord } from './achievements';
 import { ACHIEVEMENT_XP, initialCounters, newUnlocks } from './achievements';
+import type { DormantState } from './dormant';
+import { REVIVAL_XP, initialDormant, updateDormant } from './dormant';
 
 export const ENGINE_VERSION = '0.1.0';
 
@@ -26,6 +28,7 @@ export interface ProgressSnapshot {
   unlocked: Record<string, UnlockRecord>;
   scaling: ScalingState;
   revengeCount: number;
+  dormant: DormantState;
 }
 
 export const initialSnapshot = (): ProgressSnapshot => ({
@@ -37,6 +40,7 @@ export const initialSnapshot = (): ProgressSnapshot => ({
   unlocked: {},
   scaling: initialScaling(),
   revengeCount: 0,
+  dormant: initialDormant(),
 });
 
 export type SourceType = 'daily_quests' | 'weekly_challenge' | 'raid_clear' | 'achievement' | 'trial' | 'return' | 'revival' | 'correction';
@@ -57,7 +61,9 @@ export type SystemEvent =
   | { kind: 'rank_up'; attr: Attr | 'HUNTER'; from: Rank; to: Rank }
   | { kind: 'achievement'; code: string; xp: number }
   | { kind: 'violation'; rules: string[] }
-  | { kind: 'step_down_recommended' };
+  | { kind: 'step_down_recommended' }
+  | { kind: 'dormant'; attrs: Attr[] }
+  | { kind: 'revived'; attrs: Attr[]; xp: number };
 
 export interface FinalizeInput {
   day: LocalDay;
@@ -142,6 +148,22 @@ export function finalizeDay(x: FinalizeInput): FinalizeOutput {
     }
   }
 
+  // 6.7 Dormant attributes. No decay: this only dims a panel and makes the first quest
+  // back worth +15 Hunter XP. A rest day is not an active day, so it freezes dormancy
+  // exactly as it freezes streaks.
+  const isActiveDay = x.type !== 'rest' && tiers !== null;
+  const dorm = updateDormant(prior.dormant, x.day, axp, isActiveDay);
+  next.dormant = dorm.next;
+  if (dorm.becameDormant.length) events.push({ kind: 'dormant', attrs: dorm.becameDormant });
+  if (dorm.revived.length) {
+    const amount = REVIVAL_XP * dorm.revived.length;
+    ledger.push({
+      idempotencyKey: `day:${x.day}:revival`, day: x.day, currency: 'HXP', attribute: null,
+      amount, sourceType: 'revival', ruleRef: 'PRD-6.7', meta: { attrs: dorm.revived },
+    });
+    events.push({ kind: 'revived', attrs: dorm.revived, xp: amount });
+  }
+
   // Counters for achievements and gates.
   const c = next.counters;
   if (tiers) {
@@ -168,6 +190,13 @@ export function finalizeDay(x: FinalizeInput): FinalizeOutput {
     if (r.stepDownRecommended) events.push({ kind: 'step_down_recommended' });
   }
 
+  // 7a. Ranks must be settled BEFORE achievements are paid, because Balanced Hunter and
+  // Monarch's Domain read them. Levels and totals follow in step 7.
+  for (const a of ATTRS) {
+    next.ranks[a] = attributeRank(prior.ranks[a], next.axp[a], (rk) => x.gatesPassed(a, rk), (rk) => x.trialPassed(a, rk));
+  }
+  c.ranks = { ...next.ranks };
+
   // 8. Achievements: pay each new unlock once.
   for (const a of newUnlocks(c, next.unlocked)) {
     const xp = ACHIEVEMENT_XP[a.tier];
@@ -183,9 +212,7 @@ export function finalizeDay(x: FinalizeInput): FinalizeOutput {
   const after = levelFromTotal(next.totalHxp).level;
   if (after > before) events.push({ kind: 'level_up', from: before, to: after });
   for (const a of ATTRS) {
-    const r = attributeRank(prior.ranks[a], next.axp[a], (rk) => x.gatesPassed(a, rk), (rk) => x.trialPassed(a, rk));
-    if (r !== prior.ranks[a]) events.push({ kind: 'rank_up', attr: a, from: prior.ranks[a], to: r });
-    next.ranks[a] = r;
+    if (next.ranks[a] !== prior.ranks[a]) events.push({ kind: 'rank_up', attr: a, from: prior.ranks[a], to: next.ranks[a] });
   }
   const hrBefore = hunterRank(before, prior.ranks);
   const hr = hunterRank(after, next.ranks);

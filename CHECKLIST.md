@@ -15,7 +15,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Performance budget gate: the first route is 170.7 KB gzipped against the 180 KB budget; `pnpm build` fails if it regresses (Dexie is loaded after paint, Supabase auth-js replaces supabase-js)
 - [x] GitHub Actions CI: typecheck + 126 unit tests + web build (budget gate) + bundle secret scan, migrations and 16 DB integrity checks on real Postgres 16, Playwright at 390x844, dependency audit, and a source scan that refuses a `VITE_`-prefixed server secret
 
-## Phase P1 — Engine core (`packages/engine`) — 102 tests passing
+## Phase P1 — Engine core (`packages/engine`) — 131 tests passing
 - [x] calendar: local day with 03:00 reset in any IANA zone, finalization at D+2 03:00, day templates, trading window (AC-35)
 - [x] Hunter XP: tiers, Clear Bonus, streak multiplier (basis points), round half up, 258 ceiling (AC-32, AC-33, AC-49, AC-50)
 - [x] AXP: STR, COM, INT, ANA, DIS formulas, rank adjustment, daily caps
@@ -30,9 +30,9 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] property tests (fast-check, 300 random histories): XP/AXP/ranks never fall, ≤258/day, totals = ledger, deterministic replay, Hunter ≤ DIS
 - [x] Mastery gates evaluator: the whole 4.3 table for all five attributes across D–S, with maximum-type gates (revenge, major violations) and "Insufficient data" where a percentage has no sample yet
 - [x] Reassessment Trials: all 20 defined, automatic for DIS (a run of sessions) and STR (the Improvement Index), recorded for INT/COM/ANA, 7-day retry cooldown, Gate quest spawn when locks 1 and 2 are open, Improvement Index and the COM rubric
-- [ ] Weekly challenges + Raid Clear settlement (7.1) incl. rank-scaled quality bars
-- [ ] Remaining achievements: Emotionless Hunter, Wordsmith I–III, Sharp Mind, Balanced Hunter, Monarch's Domain
-- [ ] Dormant attributes + revival bonus (6.7)
+- [x] Weekly challenges + Raid Clear (7.1): 75 each, +100 for all five, 475 maximum; Unbroken Blade counts the week's actual eligible sessions; quality bars rise 5 points per attribute rank above D
+- [x] All 29 achievements of the 7.3 table (the checklist previously said 27; the table has 29 rows once tiers are counted), each with its stated condition; tests assert no title names a rank and no condition reads P&L, a Dollar SL or a tier
+- [x] Dormant attributes + revival bonus (6.7), wired through `finalizeDay`: 4 consecutive ACTIVE days at 0 AXP, a rest day freezes it, revival pays +15 once and sits outside the daily ceiling
 - [ ] Golden 30-day simulation fixture (Level 20, 5,376 XP, D-Rank)
 - [ ] Weekly review auto items + pattern detection (5.6); System Analysis rules (section 9); monthly callouts (D26)
 - [ ] Late-incident recalculation orchestrator (`recalculateFrom`) over stored history

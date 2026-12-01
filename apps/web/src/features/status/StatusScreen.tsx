@@ -176,9 +176,8 @@ export function StatusScreen() {
         <div className="slr-status__streaks">
           <div>
             <span className="slr-status__streak-label">Hunter streak · finalized</span>
-            <span className="slr-status__streak-value">
-              {s.streaks.hunter} days <span className="slr-status__mult">×{multiplier} Hunter XP</span>
-            </span>
+            <span className="slr-status__streak-value">{s.streaks.hunter} days</span>
+            <span className="slr-status__mult">×{multiplier} Hunter XP</span>
           </div>
           <div className="slr-status__streaks-right">
             <span className="slr-status__streak-label">Today · in progress</span>

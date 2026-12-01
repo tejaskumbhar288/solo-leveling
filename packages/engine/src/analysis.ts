@@ -4,7 +4,8 @@
 // Every rule here is evidence-gated: below its minimum sample the System reports
 // "Insufficient data" instead of a conclusion. Findings NEVER change Hunter XP, AXP,
 // streaks or ranks — they are read-only observations with an optional suggested quest.
-import type { Attr, LocalDay, RuleId } from './types';
+import type { Attr, LocalDay } from './types';
+import type { RuleId } from './trading';
 
 // ---------------------------------------------------------------------------
 // 5.6 — weekly review pattern detection

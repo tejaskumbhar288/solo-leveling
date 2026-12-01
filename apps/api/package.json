@@ -1,0 +1,26 @@
+{
+  "name": "@slr/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/app.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@slr/contracts": "workspace:*",
+    "@slr/engine": "workspace:*",
+    "hono": "^4.10.0",
+    "jose": "^6.1.0",
+    "kysely": "^0.28.0",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

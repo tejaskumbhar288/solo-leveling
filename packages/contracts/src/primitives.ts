@@ -1,8 +1,12 @@
 // Shared primitives. One schema for the app and the API, so they cannot drift (Stage 5 section 4).
 import { z } from 'zod';
 
-/** A local calendar day after the 03:00 reset: 'YYYY-MM-DD'. */
-export const LocalDay = z.iso.date().brand<'LocalDay'>();
+/**
+ * A local calendar day after the 03:00 reset: 'YYYY-MM-DD'.
+ * Deliberately NOT branded: the engine works in plain 'YYYY-MM-DD' strings, and a brand
+ * here would mean a cast at every engine boundary, which is where mistakes hide.
+ */
+export const LocalDay = z.iso.date();
 export type LocalDay = z.infer<typeof LocalDay>;
 
 /** An absolute instant, ISO 8601 UTC. */

@@ -7,3 +7,4 @@ export * from './streaks';
 export * from './scaling';
 export * from './achievements';
 export * from './finalize';
+export * from './gates';

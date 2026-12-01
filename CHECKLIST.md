@@ -15,7 +15,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Performance budget gate: the first route is 170.7 KB gzipped against the 180 KB budget; `pnpm build` fails if it regresses (Dexie is loaded after paint, Supabase auth-js replaces supabase-js)
 - [x] GitHub Actions CI: typecheck + 126 unit tests + web build (budget gate) + bundle secret scan, migrations and 16 DB integrity checks on real Postgres 16, Playwright at 390x844, dependency audit, and a source scan that refuses a `VITE_`-prefixed server secret
 
-## Phase P1 — Engine core (`packages/engine`) — 66 tests passing
+## Phase P1 — Engine core (`packages/engine`) — 102 tests passing
 - [x] calendar: local day with 03:00 reset in any IANA zone, finalization at D+2 03:00, day templates, trading window (AC-35)
 - [x] Hunter XP: tiers, Clear Bonus, streak multiplier (basis points), round half up, 258 ceiling (AC-32, AC-33, AC-49, AC-50)
 - [x] AXP: STR, COM, INT, ANA, DIS formulas, rank adjustment, daily caps
@@ -28,8 +28,8 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] achievements: 22 of 27 defined; paid once; Historically invalidated → Restored (AC-62, AC-71)
 - [x] finalizeDay pipeline with ledger drafts, idempotency keys, events, invariant guards
 - [x] property tests (fast-check, 300 random histories): XP/AXP/ranks never fall, ≤258/day, totals = ledger, deterministic replay, Hunter ≤ DIS
-- [ ] Mastery gates evaluator (4.3 gate table per attribute) — engine currently takes `gatesPassed` as input
-- [ ] Reassessment Gate quest spawn + 7-day retry, trial records
+- [x] Mastery gates evaluator: the whole 4.3 table for all five attributes across D–S, with maximum-type gates (revenge, major violations) and "Insufficient data" where a percentage has no sample yet
+- [x] Reassessment Trials: all 20 defined, automatic for DIS (a run of sessions) and STR (the Improvement Index), recorded for INT/COM/ANA, 7-day retry cooldown, Gate quest spawn when locks 1 and 2 are open, Improvement Index and the COM rubric
 - [ ] Weekly challenges + Raid Clear settlement (7.1) incl. rank-scaled quality bars
 - [ ] Remaining achievements: Emotionless Hunter, Wordsmith I–III, Sharp Mind, Balanced Hunter, Monarch's Domain
 - [ ] Dormant attributes + revival bonus (6.7)

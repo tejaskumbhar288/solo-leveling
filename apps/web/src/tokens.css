@@ -1,0 +1,155 @@
+/*
+ * Design tokens copied from the Stage 4 UI/UX canvas (docs/ui/project/*.dc.html).
+ * Values are literal: a token here must match the approved boards exactly.
+ * Dark only, 390 x 844, reduced-motion mode (board 1).
+ */
+
+/* Self-hosted, latin-subset woff2; regenerate with `pnpm --filter @slr/web fonts`. */
+@import './fonts.css';
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- surfaces ---------- */
+  --bg: #05070d;            /* page */
+  --bg-bar: #070b14;        /* tab bar, inputs */
+  --panel: #0a1220;         /* standard panel */
+  --panel-2: #0f1a2e;       /* inset tile inside a panel */
+  --panel-raised: #0c1628;  /* highlighted panel / System preview */
+  --panel-dashed: #0c1424;  /* dashed callout (System Analysis, notices) */
+  --panel-sheet: #0c1526;   /* bottom sheet */
+  --panel-quiet: #080d18;   /* insufficient-data card */
+  --track: #111c30;         /* progress-bar track */
+  --grid-empty: #141c2b;    /* weekend cell */
+
+  /* ---------- text ---------- */
+  --text: #e6f1ff;
+  --text-bright: #9bd8ff;
+  --text-soft: #c9d6e8;
+  --text-muted: #8fa3bf;
+  --on-accent: #05070d;     /* text on a solid accent fill */
+
+  /* ---------- accent ---------- */
+  --accent: #4db2ff;
+  --accent-soft: #7fc4ff;
+  --accent-pale: #c9ddf2;   /* minor-slip marks */
+  --warn: #ff9f43;          /* violations, overruns - never a penalty colour */
+  --warn-text: #ffb877;
+
+  /* ---------- borders ---------- */
+  --line: rgba(77, 178, 255, 0.3);
+  --line-strong: rgba(77, 178, 255, 0.45);
+  --line-solid: #4db2ff;
+  --line-quiet: rgba(143, 163, 191, 0.35);
+  --line-quiet-soft: rgba(143, 163, 191, 0.22);
+  --line-dashed: rgba(155, 216, 255, 0.6);
+  --line-warn: rgba(255, 159, 67, 0.6);
+  --line-inner: rgba(77, 178, 255, 0.25);
+
+  /* ---------- glow ---------- */
+  --glow: 0 0 24px rgba(40, 140, 255, 0.18);
+  --glow-strong: 0 0 32px rgba(40, 140, 255, 0.32);
+  --glow-primary: 0 0 36px rgba(40, 140, 255, 0.32);
+  --glow-cta: 0 0 20px rgba(40, 140, 255, 0.3);
+  --glow-event: 0 0 44px rgba(40, 140, 255, 0.45), inset 0 0 30px rgba(77, 178, 255, 0.15);
+  --glow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.6);
+
+  /* ---------- fill tints ---------- */
+  --fill-accent-12: rgba(77, 178, 255, 0.12);
+  --fill-accent-15: rgba(77, 178, 255, 0.15);
+  --fill-accent-18: rgba(77, 178, 255, 0.18);
+  --fill-accent-20: rgba(77, 178, 255, 0.2);
+  --fill-accent-25: rgba(77, 178, 255, 0.25);
+  --fill-warn-14: rgba(255, 159, 67, 0.14);
+
+  /* ---------- type ---------- */
+  --font-display: Rajdhani, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --fs-eyebrow: 11px;    /* [ SYSTEM ] labels, letter-spacing 3px */
+  --fs-micro: 10px;
+  --fs-tiny: 11px;
+  --fs-small: 12px;
+  --fs-body: 13px;
+  --fs-body-lg: 14px;
+  --fs-title-sm: 17px;
+  --fs-title: 18px;
+  --fs-h3: 22px;
+  --fs-h2: 28px;
+  --fs-h1: 34px;
+  --fs-metric: 40px;
+
+  --ls-eyebrow: 3px;
+  --ls-label: 2px;
+  --ls-title: 1px;
+
+  /* ---------- space, radius, targets ---------- */
+  --pad-screen: 18px;
+  --pad-panel: 14px;
+  --gap-xs: 4px;
+  --gap-sm: 6px;
+  --gap: 8px;
+  --gap-md: 10px;
+  --gap-lg: 12px;
+  --gap-xl: 14px;
+
+  --r-sm: 3px;
+  --r: 4px;
+  --r-panel: 6px;
+  --r-sheet: 10px;
+  --r-pill: 18px;
+
+  /* WCAG AA: every interactive target is at least 44 px (NFR-12). */
+  --tap: 44px;
+  --tap-lg: 48px;
+  --tap-cta: 52px;
+
+  --tabbar-h: 84px;
+  --screen-w: 390px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body-lg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* The System is a phone app: never rubber-band or zoom the shell. */
+  overscroll-behavior-y: none;
+  text-size-adjust: 100%;
+}
+
+a { color: var(--text-bright); }
+a:hover { color: var(--text); }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--ls-title);
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* NFR-12: reduced motion swaps every animation for a static window. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

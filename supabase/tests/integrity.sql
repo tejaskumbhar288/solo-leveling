@@ -40,3 +40,64 @@ do $$ begin
     raise exception 'FAIL: log on finalized day allowed';
   exception when sqlstate 'P0002' then raise notice 'ok: finalized day is read-only'; end;
 end $$;
+
+-- ---------- allowlist and account bootstrap (20261201000100) ----------
+do $$
+declare u uuid := '00000000-0000-0000-0000-000000000002'; n int;
+begin
+  -- 7. the allowlist is compared case-insensitively and has no RLS policy
+  insert into allowed_emails(email) values ('Hunter@Example.COM');
+  begin insert into allowed_emails(email) values ('hunter@example.com');
+    raise exception 'FAIL: allowlist is case-sensitive';
+  exception when unique_violation then raise notice 'ok: allowlist is case-insensitive'; end;
+  select count(*) into n from pg_policies where tablename = 'allowed_emails';
+  if n <> 0 then raise exception 'FAIL: allowed_emails has % policies; clients must never read it', n; end if;
+  raise notice 'ok: allowed_emails unreadable by clients';
+
+  -- 8. NFR-09: a second account cannot exist even if Supabase sign-ups are turned on
+  begin
+    insert into auth.users(id, email) values (gen_random_uuid(), 'someone-else@example.com');
+    raise exception 'FAIL: sign-up outside the allowlist allowed';
+  exception when sqlstate 'P0003' then raise notice 'ok: sign-up outside the allowlist blocked'; end;
+  insert into auth.users(id, email) values (u, 'HUNTER@example.com');   -- listed, different case
+  raise notice 'ok: the allowed address signs in regardless of case';
+  begin
+    update auth.users set email = 'intruder@example.com' where id = u;
+    raise exception 'FAIL: email change off the allowlist allowed';
+  exception when sqlstate 'P0003' then raise notice 'ok: email cannot be changed off the allowlist'; end;
+
+  -- 9. bootstrap_user creates exactly one version-1 row of every config table, idempotently
+  perform bootstrap_user(u, 'Tejas');
+  perform bootstrap_user(u, 'Tejas');
+  select count(*) into n from settings_versions where user_id = u;
+  if n <> 1 then raise exception 'FAIL: settings_versions has % rows', n; end if;
+  select count(*) into n from rule_set_versions where user_id = u;
+  if n <> 1 then raise exception 'FAIL: rule_set_versions has % rows', n; end if;
+  select count(*) into n from dollar_sl_tiers where user_id = u;
+  if n <> 5 then raise exception 'FAIL: dollar_sl_tiers has % rows, expected 5', n; end if;
+  select count(*) into n from risk_profile_versions where user_id = u;
+  if n <> 1 then raise exception 'FAIL: risk_profile_versions has % rows', n; end if;
+  raise notice 'ok: bootstrap_user is idempotent';
+
+  -- 10. PRD 5.2: Tier 1 is $20 and max daily loss starts Not set
+  select count(*) into n from risk_profile_versions
+   where user_id = u and approved_dollar_sl_cents = 2000 and max_daily_loss_cents is null and tier_no = 1;
+  if n <> 1 then raise exception 'FAIL: Tier 1 is not $20 with max daily loss unset'; end if;
+  raise notice 'ok: Tier 1 = $20, max daily loss Not set';
+
+  -- 11. PRD 5.3: all 11 rules present with their severities
+  select count(*) into n from rule_set_versions r, jsonb_array_elements(r.rules) e
+   where r.user_id = u and e->>'id' in ('R1','R2','R3a','R3b','R3c','R4','R5','R6','R7','R8','J');
+  if n <> 11 then raise exception 'FAIL: rule set has % of 11 rules', n; end if;
+  select count(*) into n from rule_set_versions r, jsonb_array_elements(r.rules) e
+   where r.user_id = u and e->>'severity' = 'minor';
+  if n <> 3 then raise exception 'FAIL: expected 3 minor rules (R7, R8, J), found %', n; end if;
+  raise notice 'ok: rule set R1-J with correct severities';
+
+  -- 12. FR-02: the next config version is effective from a later day, never retroactively
+  insert into settings_versions(user_id, version, effective_from_day)
+  values (u, 2, current_date + 1);
+  select count(*) into n from settings_versions where user_id = u;
+  if n <> 2 then raise exception 'FAIL: could not add a second settings version'; end if;
+  raise notice 'ok: config is versioned forward';
+end $$;

@@ -15,7 +15,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Performance budget gate: the first route is 170.7 KB gzipped against the 180 KB budget; `pnpm build` fails if it regresses (Dexie is loaded after paint, Supabase auth-js replaces supabase-js)
 - [x] GitHub Actions CI: typecheck + 126 unit tests + web build (budget gate) + bundle secret scan, migrations and 16 DB integrity checks on real Postgres 16, Playwright at 390x844, dependency audit, and a source scan that refuses a `VITE_`-prefixed server secret
 
-## Phase P1 — Engine core (`packages/engine`) — 151 tests passing
+## Phase P1 — Engine core (`packages/engine`) — 181 tests passing
 - [x] calendar: local day with 03:00 reset in any IANA zone, finalization at D+2 03:00, day templates, trading window (AC-35)
 - [x] Hunter XP: tiers, Clear Bonus, streak multiplier (basis points), round half up, 258 ceiling (AC-32, AC-33, AC-49, AC-50)
 - [x] AXP: STR, COM, INT, ANA, DIS formulas, rank adjustment, daily caps
@@ -35,7 +35,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Dormant attributes + revival bonus (6.7), wired through `finalizeDay`: 4 consecutive ACTIVE days at 0 AXP, a rest day freezes it, revival pays +15 once and sits outside the daily ceiling
 - [x] Golden 30-day simulation (`test/golden30.ts`): reproduces every structural fact of PRD 4.4 — Level 20, D-Rank Hunter capped by DIS, STR/COM/DIS at D, INT and ANA under 600, Hunter streak 25, and the day-17 revenge trade resetting only the Discipline streak. Whole run frozen as a snapshot.
   - **Open question A13:** the PRD prints 5,376 Hunter XP but does not record the daily logs behind it. The reconstruction totals **5,411** (+0.65%). The test asserts a 1% band rather than the exact figure, because tightening it would mean tuning the scenario to the answer. Needs the original day-by-day logs, or a decision to treat 5,376 as approximate.
-- [ ] Weekly review auto items + pattern detection (5.6); System Analysis rules (section 9); monthly callouts (D26)
+- [x] Weekly review pattern detection (5.6, all six patterns, each evidence-gated), System Analysis (section 9, every rule with its documented minimum and "Insufficient data" below it), monthly callouts (D26 / AC-58)
 - [ ] Late-incident recalculation orchestrator (`recalculateFrom`) over stored history
 
 ## Phase P2–P7 (not started)

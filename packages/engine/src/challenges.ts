@@ -102,8 +102,9 @@ export interface WeeklySettlement {
   totalXp: number;
 }
 
+/** A percentage to one decimal, rounded half up. 17 of 26 is 65.4, not 65.8. */
 const pct = (part: number, whole: number): number | null =>
-  whole === 0 ? null : Math.floor((part * 1000) / whole + 5) / 10;
+  whole === 0 ? null : Math.floor((part * 1000) / whole + 0.5) / 10;
 
 /**
  * Settle the week. Pure: the caller supplies the totals and the ranks that applied.

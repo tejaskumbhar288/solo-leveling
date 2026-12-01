@@ -10,3 +10,4 @@ export * from './finalize';
 export * from './gates';
 export * from './challenges';
 export * from './dormant';
+export * from './analysis';

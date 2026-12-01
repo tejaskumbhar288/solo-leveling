@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:1260px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 0;display:flex;flex-direction:column;gap:14px;flex:1">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] STATUS</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8FA3BF">TUE · 15:45 IST</div>
+    </div>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 28px rgba(40,140,255,.2);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h1 style="margin:0;font-family:Rajdhani,sans-serif;font-weight:700;font-size:34px;letter-spacing:1px">TEJAS</h1>
+          <div style="display:flex;flex-direction:column;gap:1px">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:#8FA3BF">TITLE · COSMETIC</span>
+            <span style="font-family:Rajdhani,sans-serif;font-weight:600;font-size:16px;color:#C9D6E8">Awakened</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border:1px solid #4DB2FF;border-radius:4px;box-shadow:0 0 18px rgba(77,178,255,.35)">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:#8FA3BF;white-space:nowrap">HUNTER RANK</span>
+          <span style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:34px;line-height:1;color:#9BD8FF">D</span>
+          <span style="font-size:10px;color:#8FA3BF">earned</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span style="font-family:Rajdhani,sans-serif;font-size:14px;color:#8FA3BF;letter-spacing:2px">LEVEL</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:40px;line-height:1">20</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:#8FA3BF">56 / 480 Hunter XP</span>
+      </div>
+      <div style="height:8px;background:#111C30;border-radius:4px;overflow:hidden"><div style="width:12%;height:100%;background:#4DB2FF;box-shadow:0 0 12px #4DB2FF"></div></div>
+      <div style="font-size:12px;color:#8FA3BF;line-height:1.5">Next Hunter Rank <b style="color:#E6F1FF">C</b> needs Level 25 · median attribute C · weakest attribute D · <b style="color:#9BD8FF">Discipline C</b></div>
+    </section>
+
+    <section aria-label="Discipline, primary attribute" style="background:linear-gradient(#0C1628,#0A1220);border:1px solid #4DB2FF;box-shadow:0 0 36px rgba(40,140,255,.32);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:#4DB2FF">PRIMARY ATTRIBUTE</div>
+        <div style="font-size:11px;color:#8FA3BF">Trading Rank = Discipline</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:64px;height:64px;border:1px solid #4DB2FF;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:Rajdhani,sans-serif;font-weight:700;font-size:40px;color:#9BD8FF;box-shadow:inset 0 0 18px rgba(77,178,255,.3)">D</div>
+        <div style="display:flex;flex-direction:column;gap:2px;flex:1">
+          <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:24px">DISCIPLINE</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#8FA3BF">STAT 36 · 720 / 2,000 AXP to C</div>
+          <div style="height:6px;background:#111C30;border-radius:3px;overflow:hidden;margin-top:4px"><div style="width:36%;height:100%;background:#4DB2FF"></div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px">
+        <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:2px"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px">7</span><span style="font-size:11px;color:#8FA3BF">session streak · finalized</span></div>
+        <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:2px"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px">94%</span><span style="font-size:11px;color:#8FA3BF">adherence · all 22</span></div>
+        <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:2px"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px">13d</span><span style="font-size:11px;color:#8FA3BF">no revenge</span></div>
+      </div>
+      <div style="border-top:1px solid rgba(77,178,255,.25);padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:13px;font-weight:600">Trading day · window opens in</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#9BD8FF">01:15:00</span>
+        </div>
+        <a href="TradingDashboard.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid #4DB2FF;border-radius:4px;text-decoration:none;font-family:Rajdhani,sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;color:#E6F1FF;background:rgba(77,178,255,.15);white-space:nowrap">WRITE PLAN</a>
+      </div>
+    </section>
+
+    <section aria-label="Other attributes" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+      <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+        <a href="Attributes.dc.html" style="text-decoration:none;color:#E6F1FF;background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;letter-spacing:.3px;min-width:0">{{s.name}}</span><span style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:18px;color:#9BD8FF">{{s.rank}}</span></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700">{{s.stat}}</div>
+          <div style="height:4px;background:#111C30;border-radius:2px;overflow:hidden"><div style="{{s.bar}}"></div></div>
+          <div style="font-size:11px;color:#8FA3BF">{{s.note}}</div>
+        </a>
+      </sc-for>
+    </section>
+
+    <a href="SystemAnalysis.dc.html" style="text-decoration:none;color:#E6F1FF;background:#0C1424;border:1px dashed rgba(155,216,255,.6);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:#4DB2FF">SYSTEM ANALYSIS · 3 FINDINGS · 4 AWAITING DATA</span>
+      <span style="font-size:13px">Medium DSA problems need revision: 13 of the last 20 needed help.</span>
+      <span style="font-size:12px;color:#8FA3BF">Open System Analysis →</span>
+    </a>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <span style="font-size:12px;color:#8FA3BF">Hunter streak · finalized</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px">25 days <span style="font-size:13px;color:#9BD8FF">×1.15 Hunter XP</span></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end">
+        <span style="font-size:12px;color:#8FA3BF">Today · in progress</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px">3 / 5</span>
+      </div>
+    </section>
+    <a href="QuestBoard.dc.html" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #4DB2FF;border-radius:4px;text-decoration:none;font-family:Rajdhani,sans-serif;font-weight:700;font-size:17px;letter-spacing:2px;color:#E6F1FF;background:rgba(77,178,255,.18);box-shadow:0 0 20px rgba(40,140,255,.3)">OPEN QUEST BOARD</a>
+  </div>
+  <dc-import name="TabBar" active="status" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mk = (name, rank, stat, pct, note) => ({ name, rank, stat, note, bar: 'height:100%;background:#4DB2FF;width:' + pct + '%' });
+    return {
+      stats: [
+        mk('STRENGTH', 'D', 37, 37, '740 / 2,000 AXP'),
+        mk('COMMUNICATION', 'D', 37, 37, '741 / 2,000 AXP'),
+        mk('INTELLIGENCE', 'E', 34, 98, '591 / 600 · D-Rank close'),
+        mk('ANALYTICAL', 'E', 33, 92, '554 / 600 AXP')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

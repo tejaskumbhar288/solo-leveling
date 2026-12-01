@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scaling review and approval</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:1200px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1">
+    <div style="display:flex;align-items:center;gap:8px">
+      <a href="TradingProgression.dc.html" aria-label="Back to Trading Progression" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#9BD8FF;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <div style="display:flex;flex-direction:column">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:#4DB2FF">DOLLAR SL SCALING · TIER 2</span>
+        <h1 style="margin:0;font:700 24px Rajdhani,sans-serif;letter-spacing:1px">REVIEW &amp; APPROVAL</h1>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#8FA3BF;line-height:1.5">Example of the flow once you are eligible. Tier 2 amounts are placeholders because you haven't configured them.</div>
+
+    <div role="tablist" aria-label="Flow state" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px;padding:4px;background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+        <button role="tab" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isReview}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <section style="background:#0A1220;border:1px solid rgba(77,178,255,.45);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">ELIGIBLE · AUTOMATIC CHECKS PASSED</span>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>Consecutive eligible trading sessions</span><span style="font-family:'JetBrains Mono',monospace;color:#9BD8FF">30 / 30</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>Trading Rank C or higher</span><span style="color:#9BD8FF">✓</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>Max daily loss set</span><span style="color:#9BD8FF">✓</span></div>
+          <div style="font-size:11px;color:#8FA3BF">Eligibility lasts while the run stays unbroken. A major violation, incident or Unverified session ends it.</div>
+        </section>
+        <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">WHAT CHANGES</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+            <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:3px"><span style="color:#8FA3BF">Now · Tier 1</span><span>Maximum approved Dollar SL: $20. Lower amounts are allowed.</span></div>
+            <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:3px"><span style="color:#8FA3BF">After · Tier 2</span><span>Maximum approved Dollar SL: [TIER 2 AMOUNT]. Lower amounts are allowed.</span></div>
+          </div>
+          <div style="font-size:12px;color:#C9D6E8;line-height:1.5">Three full stop-outs in a row at Tier 2 = 3 × [TIER 2 AMOUNT]. One max-loss day = [TIER 2 DAILY LOSS]. Dollar SL is planned risk; slippage can exceed it.</div>
+        </section>
+        <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">DELIBERATE REVIEW</span>
+          <sc-for list="{{prompts}}" as="p" hint-placeholder-count="3">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#C9D6E8">{{p}}
+              <textarea rows="2" style="background:#070B14;border:1px solid rgba(77,178,255,.4);border-radius:4px;color:#E6F1FF;padding:8px;font:13px Inter,sans-serif;resize:none"></textarea>
+            </label>
+          </sc-for>
+        </section>
+        <button style="min-height:52px;border:1px solid #4DB2FF;border-radius:4px;background:rgba(77,178,255,.2);color:#E6F1FF;font:700 16px Rajdhani,sans-serif;letter-spacing:2px">APPROVE TIER 2</button>
+        <button style="min-height:44px;border:1px solid rgba(143,163,191,.45);border-radius:4px;background:transparent;color:#C9D6E8;font:700 14px Rajdhani,sans-serif;letter-spacing:1px">NOT NOW · STAY AT TIER 1</button>
+        <div style="font-size:11px;color:#8FA3BF;line-height:1.5">One explicit approval. Nothing changes until the 24-hour cooling-off ends. No XP, AXP or achievement is attached to approving.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isCool}}" hint-placeholder-val="{{ false }}">
+      <section style="background:#0A1220;border:1px solid #4DB2FF;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">COOLING OFF · EXACTLY 24 HOURS</span>
+        <span style="font:700 36px 'JetBrains Mono',monospace;color:#9BD8FF">23:41:08</span>
+        <div style="font-size:13px;color:#C9D6E8;line-height:1.5">Approved Tue 1 Dec, 21:00. Cooling-off ends Wed 2 Dec, 21:00. Tier 2 activates at the next 03:00 IST: <b style="color:#E6F1FF">Thu 3 Dec, 03:00</b>.</div>
+        <div style="font-size:12px;color:#8FA3BF">Until then: Maximum approved Dollar SL: $20. Lower amounts are allowed.</div>
+        <div style="font-size:12px;color:#8FA3BF;line-height:1.5">If a late-reported incident breaks the run that qualified you, this upgrade is cancelled, the run resets and the System tells you which incident caused it.</div>
+        <button style="min-height:44px;border:1px solid rgba(143,163,191,.45);border-radius:4px;background:transparent;color:#E6F1FF;font:700 14px Rajdhani,sans-serif;letter-spacing:1px">CANCEL APPROVAL</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isProb}}" hint-placeholder-val="{{ false }}">
+      <section style="background:#0A1220;border:1px solid #4DB2FF;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">PROBATION · TIER 2 ACTIVE</span>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>Eligible trading sessions completed</span><span style="font-family:'JetBrains Mono',monospace">3 / 10</span></div>
+        <div style="height:8px;background:#111C30;border-radius:4px;overflow:hidden"><div style="width:30%;height:100%;background:#4DB2FF"></div></div>
+        <div style="font-size:12px;color:#C9D6E8;line-height:1.5">Counts: verified sessions in the window with no major violation, including a disciplined no-trade session with its reason recorded. Unlogged sessions, weekend incidents and violations don't count; weekends and holidays never do. If a risk-management violation happens during probation, the System recommends stepping down. It never steps you down automatically for a violation. The one exception: if a late-reported incident invalidates the run that qualified you, the System reverts to Tier 1 immediately, resets the run and explains why. That revert is not a violation and changes no XP, AXP or ranks.</div>
+        <button onClick="{{goDown}}" style="min-height:44px;border:1px solid rgba(143,163,191,.45);border-radius:4px;background:transparent;color:#E6F1FF;font:700 14px Rajdhani,sans-serif;letter-spacing:1px">STEP DOWN TO TIER 1</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isDown}}" hint-placeholder-val="{{ false }}">
+      <section style="background:#0A1220;border:1px solid rgba(201,221,242,.6);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#C9D6E8">STEP DOWN · ANY TIME</span>
+        <span style="font:700 20px Rajdhani,sans-serif">Return to Tier 1?</span>
+        <div style="font-size:13px;color:#C9D6E8;line-height:1.5">Maximum approved Dollar SL: $20. Lower amounts are allowed. Applies to your next trade. No assessment, and no change to XP, streaks or ranks.</div>
+        <div style="font-size:12px;color:#8FA3BF">Going back up to Tier 2 within 60 calendar days of today’s step-down needs a run of 10 consecutive disciplined eligible trading sessions. After that, the full assessment applies.</div>
+        <button style="min-height:48px;border:1px solid #4DB2FF;border-radius:4px;background:rgba(77,178,255,.2);color:#E6F1FF;font:700 15px Rajdhani,sans-serif;letter-spacing:2px">CONFIRM STEP DOWN</button>
+      </section>
+    </sc-if>
+  </div>
+  <dc-import name="TabBar" active="discipline" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 'review' }; }
+  renderVals() {
+    const st = this.state.step;
+    const tab = (on) => 'min-height:44px;border-radius:4px;border:none;cursor:pointer;font:700 12px Rajdhani,sans-serif;letter-spacing:.3px;' + (on ? 'background:#4DB2FF;color:#05070D' : 'background:transparent;color:#8FA3BF');
+    const steps = [['review', 'REVIEW'], ['cool', 'COOLING'], ['prob', 'PROBATION'], ['down', 'STEP DOWN']].map(([id, label]) => ({ label, style: tab(st === id), pick: () => this.setState({ step: id }) }));
+    return {
+      steps,
+      isReview: st === 'review', isCool: st === 'cool', isProb: st === 'prob', isDown: st === 'down',
+      goDown: () => this.setState({ step: 'down' }),
+      prompts: ['1. Can I accept three full stop-outs and one max-loss day at Tier 2?', '2. What will change in my execution at a larger Dollar SL?', '3. What is my step-down trigger?']
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Achievements.dc.html": {
+   "h": 1300,
+   "is_interactive": true,
+   "title": "9 \u00b7 Achievements & statistics",
+   "w": 390,
+   "x": 0,
+   "y": 6300
+  },
+  "Attributes.dc.html": {
+   "h": 1720,
+   "title": "3 \u00b7 Attributes & ranks",
+   "w": 390,
+   "x": 470,
+   "y": 1320
+  },
+  "Main.dc.html": {
+   "h": 900,
+   "title": "1 \u00b7 Navigation & screen map",
+   "w": 1180,
+   "x": 0,
+   "y": 0
+  },
+  "NoTradeLog.dc.html": {
+   "h": 1260,
+   "is_interactive": true,
+   "title": "5b \u00b7 No-trade report",
+   "w": 390,
+   "x": 940,
+   "y": 3800
+  },
+  "Profile.dc.html": {
+   "h": 3380,
+   "title": "10 \u00b7 Profile & settings",
+   "w": 390,
+   "x": 940,
+   "y": 6300
+  },
+  "QuestBoard.dc.html": {
+   "h": 2080,
+   "title": "4 \u00b7 Daily quest board (trading day)",
+   "w": 390,
+   "x": 940,
+   "y": 1320
+  },
+  "Status.dc.html": {
+   "h": 1260,
+   "title": "2 \u00b7 Character dashboard (Status)",
+   "w": 390,
+   "x": 0,
+   "y": 1320
+  },
+  "SundayStrategy.dc.html": {
+   "h": 1960,
+   "title": "7b \u00b7 Sunday Strategy & Recovery",
+   "w": 390,
+   "x": 1880,
+   "y": 1320
+  },
+  "SystemAnalysis.dc.html": {
+   "h": 2340,
+   "title": "9b \u00b7 System Analysis",
+   "w": 390,
+   "x": 470,
+   "y": 6300
+  },
+  "TabBar.dc.html": {
+   "h": 84,
+   "title": "Component \u00b7 Tab bar",
+   "w": 390,
+   "x": 1260,
+   "y": 0
+  },
+  "TradeLog.dc.html": {
+   "h": 2140,
+   "title": "5a \u00b7 Session report (traded)",
+   "w": 390,
+   "x": 470,
+   "y": 3800
+  },
+  "TradingDashboard.dc.html": {
+   "h": 1720,
+   "title": "5 \u00b7 Trading Discipline dashboard",
+   "w": 390,
+   "x": 0,
+   "y": 3800
+  },
+  "TradingProgression.dc.html": {
+   "h": 1700,
+   "title": "6 \u00b7 Trading progression & Dollar SL",
+   "w": 390,
+   "x": 1410,
+   "y": 3800
+  },
+  "WeekendQuests.dc.html": {
+   "h": 1460,
+   "title": "7a \u00b7 Saturday Training Day",
+   "w": 390,
+   "x": 1410,
+   "y": 1320
+  },
+  "WeeklyReview.dc.html": {
+   "h": 1620,
+   "title": "8 \u00b7 Weekly Hunter Review",
+   "w": 390,
+   "x": 1880,
+   "y": 3800
+  },
+  "WeekendIncident.dc.html": {
+   "h": 1460,
+   "title": "5c \u00b7 Off-schedule trade incident (weekend)",
+   "w": 390,
+   "x": 2350,
+   "y": 3800
+  },
+  "ScalingApproval.dc.html": {
+   "h": 1200,
+   "title": "6a \u00b7 Scaling review, approval, cooling-off, probation",
+   "w": 390,
+   "x": 2820,
+   "y": 3800,
+   "is_interactive": true
+  },
+  "LogSheets.dc.html": {
+   "h": 2560,
+   "title": "4a \u00b7 Log sheets (STR, COM, INT, ANA)",
+   "w": 390,
+   "x": 1410,
+   "y": 6300
+  },
+  "SystemStates.dc.html": {
+   "h": 3540,
+   "title": "11 \u00b7 System windows & rest day",
+   "w": 390,
+   "x": 1880,
+   "y": 6300
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-01T06:18:33Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {
+  "t1": {
+   "kind": "title1",
+   "maxW": 2270,
+   "text": "Character, quests & weekends",
+   "w": 240,
+   "x": 0,
+   "y": 1000
+  },
+  "t2": {
+   "kind": "title1",
+   "maxW": 3210,
+   "text": "Trading discipline: report, progress, review",
+   "w": 240,
+   "x": 0,
+   "y": 3480
+  },
+  "t3": {
+   "kind": "title1",
+   "maxW": 2270,
+   "text": "Reports, profile, log sheets & system windows",
+   "w": 240,
+   "x": 0,
+   "y": 5980
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "TabBar.dc.html",
+  "Status.dc.html",
+  "Attributes.dc.html",
+  "QuestBoard.dc.html",
+  "WeekendQuests.dc.html",
+  "SundayStrategy.dc.html",
+  "TradingDashboard.dc.html",
+  "TradeLog.dc.html",
+  "NoTradeLog.dc.html",
+  "WeekendIncident.dc.html",
+  "TradingProgression.dc.html",
+  "WeeklyReview.dc.html",
+  "Achievements.dc.html",
+  "SystemAnalysis.dc.html",
+  "Profile.dc.html",
+  "ScalingApproval.dc.html",
+  "LogSheets.dc.html",
+  "SystemStates.dc.html"
+ ],
+ "pages": [],
+ "title": "Solo Leveling RPG \u2013 Stage 4 UI/UX"
+}

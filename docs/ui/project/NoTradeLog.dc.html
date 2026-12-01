@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No-trade report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:1260px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1">
+    <div style="display:flex;align-items:center;gap:8px">
+      <a href="TradeLog.dc.html" aria-label="Back to session report" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#9BD8FF;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <div style="display:flex;flex-direction:column">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:#4DB2FF">SESSION REPORT · WED 2 DEC</span>
+        <h1 style="margin:0;font:700 24px Rajdhani,sans-serif;letter-spacing:1px">NO-TRADE REPORT</h1>
+      </div>
+    </div>
+    <div style="padding:10px 12px;border-radius:6px;background:#0C1424;border:1px solid rgba(155,216,255,.4);font-size:13px;line-height:1.5;color:#C9D6E8">Not trading can be the disciplined decision. A justified no-trade day earns the <b style="color:#E6F1FF">same Discipline XP</b> as a clean trading session.</div>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.4);border-radius:6px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Window check-in</span><span style="font-size:12px;color:#9BD8FF">✓ 18:10 · inside 17:00–20:00</span></div>
+      <span style="font-size:11px;color:#8FA3BF;max-width:120px;text-align:right">needed for Patient Hunter credit</span>
+    </section>
+
+    <section role="radiogroup" aria-label="Reason for not trading" style="background:#0A1220;border:1px solid rgba(77,178,255,.4);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">WHY NO TRADE?</span>
+      <sc-for list="{{reasons}}" as="r" hint-placeholder-count="4">
+        <button role="radio" aria-checked="{{r.checked}}" onClick="{{r.pick}}" disabled="{{r.disabled}}" style="{{r.style}}">
+          <span style="display:flex;flex-direction:column;gap:2px;text-align:left"><span style="font-size:14px;font-weight:600">{{r.label}}</span><span style="font-size:11px;color:#8FA3BF">{{r.help}}</span></span>
+          <span style="{{r.dot}}"></span>
+        </button>
+      </sc-for>
+      <sc-if value="{{isOther}}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8FA3BF">Reason in one line (required)
+          <input value="Planned day off from trading for a family event" style="min-height:44px;box-sizing:border-box;background:#070B14;border:1px solid #4DB2FF;border-radius:4px;color:#E6F1FF;padding:0 10px;font:14px Inter,sans-serif">
+        </label>
+      </sc-if>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.4);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:13px;font-weight:600">Did a valid playbook setup appear that you didn't take?</span>
+      <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px">
+        <button onClick="{{hesNo}}" style="{{noStyle}}">NO</button>
+        <button onClick="{{hesYes}}" style="{{yesStyle}}">YES · I HESITATED</button>
+      </div>
+      <span style="font-size:11px;color:#8FA3BF">Skipping a setup that didn't meet your criteria is a No. Skipping a valid one out of hesitation is a minor slip, never a major violation.</span>
+    </section>
+
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">What did you observe? <span style="font-weight:400;color:#8FA3BF;font-size:11px">Journal · required for Standard</span>
+      <textarea rows="3" style="background:#0A1220;border:1px solid rgba(77,178,255,.4);border-radius:4px;color:#E6F1FF;padding:10px;font:14px Inter,sans-serif;resize:none">Price chopped mid-range all session; never reached my 15m zones.</textarea>
+    </label>
+
+    <section style="{{previewBox}}">
+      <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">SYSTEM PREVIEW</span>
+      <span style="font:700 21px Rajdhani,sans-serif;letter-spacing:1px">{{outcome}}</span>
+      <span style="font-size:13px;color:#C9D6E8">{{reward}}</span>
+    </section>
+    <button style="min-height:52px;border:1px solid #4DB2FF;border-radius:4px;background:rgba(77,178,255,.2);color:#E6F1FF;font:700 17px Rajdhani,sans-serif;letter-spacing:2px">SUBMIT NO-TRADE REPORT</button>
+  </div>
+  <dc-import name="TabBar" active="discipline" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { reason: 'setup', hes: false }; }
+  renderVals() {
+    const { reason, hes } = this.state;
+    const opts = [
+      { id: 'setup', label: 'No valid setup', help: 'Nothing met my strategy criteria · Patient Hunter credit' },
+      { id: 'unclear', label: 'Unclear market conditions', help: 'Patient Hunter credit' },
+      { id: 'limit', label: 'Daily loss limit reached', help: 'Available once you set a daily loss limit', disabled: true },
+      { id: 'other', label: 'Other legitimate reason', help: 'Write it in one line · no Patient Hunter credit' }
+    ];
+    const reasons = opts.map(o => {
+      const on = o.id === reason;
+      return {
+        ...o, checked: on ? 'true' : 'false', disabled: !!o.disabled,
+        pick: () => { if (!o.disabled) this.setState({ reason: o.id }); },
+        style: 'min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;cursor:pointer;color:#E6F1FF;' + (on ? 'background:rgba(77,178,255,.16);border:1px solid #4DB2FF' : 'background:transparent;border:1px solid rgba(143,163,191,.3)') + (o.disabled ? ';opacity:.55;cursor:not-allowed' : ''),
+        dot: 'width:16px;height:16px;border-radius:50%;flex-shrink:0;' + (on ? 'background:#4DB2FF;box-shadow:0 0 0 3px rgba(77,178,255,.3)' : 'border:2px solid rgba(143,163,191,.6)')
+      };
+    });
+    const btn = (on) => 'min-height:44px;border-radius:4px;font:700 14px Rajdhani,sans-serif;letter-spacing:1px;cursor:pointer;' + (on ? 'background:#4DB2FF;border:1px solid #4DB2FF;color:#05070D' : 'background:transparent;border:1px solid rgba(143,163,191,.45);color:#C9D6E8');
+    const patient = !hes && (reason === 'setup' || reason === 'unclear');
+    let outcome, reward;
+    if (hes) { outcome = 'MINOR SLIP · HESITATION'; reward = 'Minimum tier: 15 base Hunter XP (×1.15 applies to today\u2019s quest total) · +15 Discipline AXP · Discipline streak 8 → 9 when today finalizes · no Patient Hunter credit'; }
+    else { outcome = 'DISCIPLINED · NO TRADE'; reward = 'Standard tier: 35 base Hunter XP (×1.15 applies to today\u2019s quest total) · +30 Discipline AXP · Discipline streak 8 → 9 when today finalizes' + (patient ? ' · Patient Hunter +1' : ' · no Patient Hunter credit'); }
+    return {
+      reasons, isOther: reason === 'other',
+      hesNo: () => this.setState({ hes: false }), hesYes: () => this.setState({ hes: true }),
+      noStyle: btn(!hes), yesStyle: btn(hes), outcome, reward,
+      previewBox: 'border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;' + (hes ? 'background:#0A1220;border:1px solid rgba(201,221,242,.6)' : 'background:#0C1628;border:1px solid #4DB2FF;box-shadow:0 0 26px rgba(40,140,255,.3)')
+    };
+  }
+}
+</script>
+</body>
+</html>

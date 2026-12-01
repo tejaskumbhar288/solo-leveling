@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation and screen map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05070D}
+a{color:#9BD8FF}a:hover{color:#E6F1FF}
+</style>
+</helmet>
+<div style="width:1180px;min-height:900px;box-sizing:border-box;padding:48px;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] · INFORMATION ARCHITECTURE</div>
+      <h1 style="margin:0;font-family:Rajdhani,sans-serif;font-weight:700;font-size:44px;letter-spacing:1px">Navigation &amp; screen map</h1>
+      <p style="margin:0;color:#8FA3BF;font-size:15px;max-width:720px;line-height:1.5">Mobile-first. Five bottom tabs; everything you log opens as a bottom sheet over the Quest board, and rewards arrive as System windows over any screen.</p>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#8FA3BF;text-align:right;line-height:1.7">Phone 390 × 844<br>Dark only · reduced-motion mode</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:16px">
+    <div style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 24px rgba(40,140,255,.18);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:22px;color:#9BD8FF">STATUS</div>
+      <div style="font-size:12px;color:#8FA3BF">Home tab</div>
+      <div style="height:1px;background:rgba(77,178,255,.3)"></div>
+      <div style="font-size:14px;line-height:1.9">Character dashboard<br>Hunter Rank (earned) vs title (cosmetic)<br>Attributes &amp; ranks · Hunter Balance<br>Attribute detail · gates · trials</div>
+    </div>
+    <div style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 24px rgba(40,140,255,.18);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:22px;color:#9BD8FF">QUESTS</div>
+      <div style="font-size:12px;color:#8FA3BF">Today's board · template by day</div>
+      <div style="height:1px;background:rgba(77,178,255,.3)"></div>
+      <div style="font-size:14px;line-height:1.9">Trading-day board (tier criteria)<br>Saturday · Training Day<br>Sunday · Strategy &amp; Recovery<br>Log sheets (4 categories)<br>Rest day sheet · rest-day state</div>
+    </div>
+    <div style="background:#0A1220;border:1px solid #4DB2FF;box-shadow:0 0 32px rgba(40,140,255,.32);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:22px;color:#9BD8FF">DISCIPLINE</div>
+      <div style="font-size:12px;color:#8FA3BF">Primary attribute · 3 views</div>
+      <div style="height:1px;background:rgba(77,178,255,.3)"></div>
+      <div style="font-size:14px;line-height:1.9">Trading dashboard<br>Session report · No-trade report<br>Off-schedule trade incident<br>Trading progression · Dollar SL<br>Scaling review · approval · cooling-off · probation<br>Weekly Hunter Review (Sun)</div>
+    </div>
+    <div style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 24px rgba(40,140,255,.18);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:22px;color:#9BD8FF">REPORTS</div>
+      <div style="font-size:12px;color:#8FA3BF">History &amp; statistics</div>
+      <div style="height:1px;background:rgba(77,178,255,.3)"></div>
+      <div style="font-size:14px;line-height:1.9">Achievements &amp; stats<br>SYSTEM ANALYSIS<br>Weekly System Report<br>Monthly Report · History</div>
+    </div>
+    <div style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 24px rgba(40,140,255,.18);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:Rajdhani,sans-serif;font-weight:700;font-size:22px;color:#9BD8FF">PROFILE</div>
+      <div style="font-size:12px;color:#8FA3BF">You &amp; settings</div>
+      <div style="height:1px;background:rgba(77,178,255,.3)"></div>
+      <div style="font-size:14px;line-height:1.9">Title · schedule · trading days<br>Dollar SL tiers · daily loss<br>Quest targets · rest day<br>Notifications<br>Export / backup</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px">
+    <div style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:#4DB2FF">CORE DAILY LOOP</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:Rajdhani,sans-serif;font-weight:600;font-size:18px">
+        <span style="padding:8px 12px;border:1px solid rgba(77,178,255,.5);border-radius:4px">Status</span><span style="color:#4DB2FF">→</span>
+        <span style="padding:8px 12px;border:1px solid rgba(77,178,255,.5);border-radius:4px">Quest board</span><span style="color:#4DB2FF">→</span>
+        <span style="padding:8px 12px;border:1px solid rgba(77,178,255,.5);border-radius:4px">Log sheet ≤60s</span><span style="color:#4DB2FF">→</span>
+        <span style="padding:8px 12px;border:1px solid #4DB2FF;border-radius:4px;box-shadow:0 0 16px rgba(40,140,255,.35)">System reward</span>
+      </div>
+      <div style="font-size:13px;color:#8FA3BF;line-height:1.6">Evening branch, Mon–Fri: 16:30 plan nudge → 17:00 window opens → 20:15 session report → journal before 03:00 reset.</div>
+    </div>
+    <div style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:#4DB2FF">SYSTEM OVERLAYS (any screen)</div>
+      <div style="font-size:14px;line-height:1.8">Quest complete · Level up · Rank up · Achievement · Weekly Raid Clear (see System windows board)<br><span style="color:#8FA3BF">Violations get a calm System notice, never a penalty animation. All animations skippable; reduced-motion swaps them for a static window.</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

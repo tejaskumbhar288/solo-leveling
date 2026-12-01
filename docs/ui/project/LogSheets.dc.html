@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity log sheets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:2560px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] LOG SHEETS</div>
+    <div style="font-size:12px;color:#8FA3BF;line-height:1.5">Each sheet slides up over the Quest board. There are no tier buttons: the tier and the AXP are calculated from what you enter.</div>
+
+    <sc-for list="{{sheets}}" as="s" hint-placeholder-count="4">
+      <section aria-label="{{s.title}}" style="background:#0C1526;border:1px solid #4DB2FF;border-radius:10px 10px 6px 6px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.6)">
+        <div style="width:40px;height:4px;border-radius:2px;background:#2A3A55;align-self:center"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+          <span style="font:700 18px Rajdhani,sans-serif;letter-spacing:1px">{{s.title}}</span>
+          <span style="font:500 11px 'JetBrains Mono',monospace;color:#4DB2FF">{{s.tag}}</span>
+        </div>
+        <sc-for list="{{s.fields}}" as="f" hint-placeholder-count="3">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8FA3BF">{{f.label}}
+            <input value="{{f.value}}" style="min-height:44px;box-sizing:border-box;background:#070B14;border:1px solid rgba(77,178,255,.4);border-radius:4px;color:#E6F1FF;padding:0 10px;font:14px Inter,sans-serif">
+          </label>
+        </sc-for>
+        <sc-for list="{{s.chips}}" as="g" hint-placeholder-count="2">
+          <div role="group" aria-label="{{g.label}}" style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:12px;color:#8FA3BF">{{g.label}}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3"><button style="{{o.style}}">{{o.k}}</button></sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="border-top:1px solid rgba(77,178,255,.25);padding-top:8px;display:flex;flex-direction:column;gap:3px">
+          <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#4DB2FF">CALCULATED</span>
+          <span style="font-size:12px;color:#C9D6E8;line-height:1.45">{{s.result}}</span>
+        </div>
+        <button style="min-height:48px;border:1px solid #4DB2FF;border-radius:4px;background:rgba(77,178,255,.18);color:#E6F1FF;font:700 15px Rajdhani,sans-serif;letter-spacing:2px">SAVE</button>
+      </section>
+    </sc-for>
+  </div>
+  <dc-import name="TabBar" active="quests" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (k, on) => ({ k, style: 'min-height:40px;padding:0 12px;border-radius:4px;font:700 13px Rajdhani,sans-serif;letter-spacing:.5px;' + (on ? 'background:#4DB2FF;border:1px solid #4DB2FF;color:#05070D' : 'background:transparent;border:1px solid rgba(143,163,191,.4);color:#C9D6E8') });
+    const g = (label, opts, sel) => ({ label, opts: opts.map(o => chip(o, o === sel)) });
+    return {
+      sheets: [
+        { title: 'LOG ACTIVITY', tag: 'STRENGTH', fields: [{ label: 'Minutes', value: '48' }],
+          chips: [g('Activity', ['Planned workout', 'Extra session', 'Walk / light', 'Stretching'], 'Planned workout'), g('Intensity', ['Light', 'Moderate', 'Hard'], 'Moderate')],
+          result: 'After saving: planned workout (push day) logged, 48 min → MIN ✓ (≥15 min) · STD ✓ (planned workout). +25 base Hunter XP · +32 STR AXP (48 ÷ 1.5 × 1.0).' },
+        { title: 'ENGLISH PRACTICE', tag: 'COMMUNICATION', fields: [{ label: 'New word', value: 'Concise' }, { label: 'Meaning', value: 'Giving a lot of information clearly in few words' }, { label: 'Example usage', value: 'Please keep the status update concise.' }, { label: 'Professional rewrite (1 of 3)', value: 'Kindly do the needful → Could you please update the report by Friday?' }],
+          chips: [g('Also logged today', ['Revision quiz 8/10', 'Grammar: articles 7/10'], 'Revision quiz 8/10')],
+          result: 'After saving: revision quiz ✓ · new words 4/5 · grammar exercise ✓ · rewrites 1/3 → MIN ✓ · STD 2 of 4 parts. AXP so far: 8 words + 8 correct reviews + 7 grammar + 2 rewrite = 25.' },
+        { title: 'LOG PROBLEM', tag: 'INTELLIGENCE', fields: [{ label: 'Problem', value: 'Longest Repeating Character Replacement' }],
+          chips: [g('Difficulty', ['Easy', 'Medium', 'Hard'], 'Medium'), g('How did you solve it?', ['Solo', 'Hint', 'Solution'], 'Solo'), g('Type', ['New', 'Revision'], 'New')],
+          result: 'After saving: topic Sliding Window (auto). Medium solved solo → +8 INT AXP. Problems today: 3 / 5 for STD.' },
+        { title: 'LOG APTITUDE', tag: 'ANALYTICAL', fields: [{ label: 'Questions attempted', value: '10' }, { label: 'Correct', value: '7' }, { label: 'Time (min)', value: '14' }],
+          chips: [g('Area', ['Quant', 'Logical', 'Patterns', 'Verbal', 'Puzzles', 'Critical'], 'Logical'), g('Level', ['L1', 'L2', 'L3'], 'L1'), g('Timed test?', ['No', 'Yes'], 'No')],
+          result: 'After saving: 10 answered → MIN ✓ · STD ✓ (10 questions). 7/10 = 70% accuracy, 84 s per question. +21 ANA AXP (7 × 3; the ×1.2 bonus needs ≥80%).' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

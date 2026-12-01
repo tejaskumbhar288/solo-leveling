@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile and settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:3380px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] PROFILE</div>
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 22px rgba(40,140,255,.18);border-radius:6px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <h1 style="margin:0;font:700 28px Rajdhani,sans-serif;letter-spacing:1px">TEJAS</h1>
+        <span style="font-size:12px;color:#8FA3BF">Level 20 · Hunter since 2 Nov 2026 · Asia/Kolkata</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;padding:6px 10px;border:1px solid #4DB2FF;border-radius:4px"><span style="font:500 9px 'JetBrains Mono',monospace;letter-spacing:1px;color:#8FA3BF">HUNTER RANK</span><span style="font:700 26px Rajdhani,sans-serif;color:#9BD8FF">D</span></div>
+    </section>
+    <label style="display:grid;grid-template-columns:1fr 160px;align-items:center;gap:8px;font-size:13px">Equipped title <span style="font-size:11px;color:#8FA3BF;grid-column:1">cosmetic · never a rank</span>
+      <select style="grid-row:1 / span 2;grid-column:2;min-height:44px;background:#0A1220;border:1px solid rgba(77,178,255,.5);border-radius:4px;color:#E6F1FF;padding:0 8px;font:600 14px Rajdhani,sans-serif"><option>Awakened</option><option>None</option></select>
+    </label>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="7">
+      <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+          <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">{{g.title}}</span>
+          <span style="font-size:11px;color:#8FA3BF;text-align:right">{{g.note}}</span>
+        </div>
+        <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border-top:1px solid rgba(143,163,191,.14)">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;padding:6px 0"><span style="font-size:13px">{{r.k}}</span><span style="font-size:11px;color:#8FA3BF;line-height:1.45">{{r.help}}</span></div>
+            <span style="{{r.vStyle}}">{{r.v}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">TRADING DAYS</span>
+      <div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:4px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="{{d.style}}">{{d.k}}</span></sc-for>
+      </div>
+      <span style="font-size:11px;color:#8FA3BF">Saturday and Sunday are non-trading days. Market holidays: none added.</span>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">DATA</span>
+      <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px">
+        <button style="min-height:44px;border-radius:4px;border:1px solid #4DB2FF;background:rgba(77,178,255,.12);color:#E6F1FF;font:700 14px Rajdhani,sans-serif;letter-spacing:1px">EXPORT JSON</button>
+        <button style="min-height:44px;border-radius:4px;border:1px solid #4DB2FF;background:rgba(77,178,255,.12);color:#E6F1FF;font:700 14px Rajdhani,sans-serif;letter-spacing:1px">EXPORT CSV</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#8FA3BF"><span>Automatic daily backup · last 03:05 today ✓</span><a href="Profile.dc.html">Restore</a></div>
+    </section>
+  </div>
+  <dc-import name="TabBar" active="profile" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = 'font:700 14px "JetBrains Mono",monospace;color:#E6F1FF;white-space:nowrap';
+    const dim = 'font:700 13px "JetBrains Mono",monospace;color:#8FA3BF;white-space:nowrap';
+    const on = 'font:700 13px Rajdhani,sans-serif;letter-spacing:1px;padding:4px 10px;border-radius:12px;background:#4DB2FF;color:#05070D';
+    const off = 'font:700 13px Rajdhani,sans-serif;letter-spacing:1px;padding:4px 10px;border-radius:12px;border:1px solid rgba(143,163,191,.5);color:#8FA3BF';
+    const row = (k, val, help, style) => ({ k, v: val, help: help || '', vStyle: style || v });
+    const day = (k, t) => ({ k, style: 'min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;font:700 13px Rajdhani,sans-serif;' + (t ? 'background:#4DB2FF;color:#05070D' : 'border:1px solid rgba(143,163,191,.35);color:#8FA3BF') });
+    return {
+      days: [day('M', 1), day('T', 1), day('W', 1), day('T', 1), day('F', 1), day('S', 0), day('S', 0)],
+      groups: [
+        { title: 'TRADING SCHEDULE', note: 'applies from tomorrow', rows: [row('Trading window', '17:00–20:00', 'IST'), row('Day reset', '03:00', 'late journals stay with the session'), row('Instrument', 'XAU/USD', '')] },
+        { title: 'DOLLAR SL TIERS', note: 'raising = scaling flow', rows: [row('Tier 1 · current', '$20 max', 'Maximum approved Dollar SL: $20. Lower amounts are allowed. Planned risk at entry; slippage can exceed it.'), row('Tier 2 · needs C-Rank', 'not set', 'tap to configure', dim), row('Tiers 3–5', 'not set', 'B / A / S-Rank', dim)] },
+        { title: 'DAILY LOSS LIMIT', note: 'separate from Dollar SL', rows: [row('Max daily loss', 'Not set', 'only scaling waits on this', dim), row('Raising it later', 'review + 24h', 'trading review, 24h cooling-off, explicit confirmation', dim)] },
+        { title: 'TRADING-DAY QUEST TARGETS', note: 'Min / Std / Bonus · Hunter XP', rows: [
+          row('Discipline · trading session', '15/35/45', 'Min: report, no major violation · Std: no violations + journal, or a justified no-trade day · Bonus: Std + plan before 17:00'),
+          row('Strength · workout', '10/25/35', 'Min: 15 min activity · Std: planned workout (push · pull · legs) · Bonus: Std + extra session'),
+          row('Communication · English', '10/25/35', 'Min: revision quiz on 5 learned words · Std: revision quiz + 5 new words with meaning and usage + 1 grammar exercise + 3 professional sentence rewrites · Bonus: Std + 3 more words or a short professional writing piece'),
+          row('Intelligence · NeetCode', '10/25/35', 'Min: 1 problem · Std: 5 problems · Bonus: 7 problems, or 5 + 2 revisions'),
+          row('Analytical · aptitude', '10/25/35', 'Min: 10 min · Std: 10 questions · Bonus: 20 questions or a timed test'),
+          row('Note', 'auto', 'Tiers are calculated from what you log; you never pick a tier by hand.', dim)] },
+        { title: 'SATURDAY · TRAINING DAY', note: 'Min / Std / Bonus · Hunter XP', rows: [
+          row('Discipline · study', '15/35/45', 'Min: 15 min on trading psychology or concepts · Std: 30 min + 3 takeaways · Bonus: Std + one takeaway linked to a past journal entry'),
+          row('Strength · workout', '10/25/35', 'Min: 15 min activity · Std: planned workout · Bonus: Std + extra session'),
+          row('Communication · week\u2019s vocabulary', '10/25/35', 'Min: review 10 of this week\u2019s words · Std: quiz on all of this week\u2019s words · Bonus: Std + use 5 in sentences'),
+          row('Intelligence · revision', '10/25/35', 'Min: 1 solved problem re-solved · Std: 3 re-solved · Bonus: 5 re-solved, or 3 + 1 new'),
+          row('Analytical · puzzles', '10/25/35', 'Min: 10 min · Std: 10 puzzles · Bonus: 20 puzzles or a timed set')] },
+        { title: 'SUNDAY · STRATEGY & RECOVERY', note: 'Min / Std / Bonus · Hunter XP', rows: [
+          row('Discipline · Weekly Hunter Review', '15/35/45', 'Min: auto-summary acknowledged + 1 written answer · Std: all 8 items, mistakes tagged, next week\u2019s focus set · Bonus: Std + last week\u2019s focus graded + one rule or process change'),
+          row('Strength · recovery', '10/25/35', 'Min: 10 min stretching or mobility · Std: 20–30 min recovery or light activity · Bonus: Std + a 45-min walk or light session'),
+          row('Communication · weekly assessment', '10/25/35', 'Min: vocabulary quiz on this week\u2019s words · Std: quiz + grammar test + one short paragraph · Bonus: Std + rubric self-grade'),
+          row('Intelligence · struggled topic', '10/25/35', 'Min: 1 problem · Std: 3 problems on the flagged topic · Bonus: 5 problems'),
+          row('Analytical · session', '10/25/35', 'Min: 10 min · Std: 10 questions · Bonus: timed test')] },
+        { title: 'WEEKLY REST DAY', note: '1 per week, floating', rows: [row('Rest days this week', '1 left', 'declare before 03:00 reset'), row('Default suggestion', 'None', 'you choose each week', dim)] },
+        { title: 'NOTIFICATIONS', note: 'IST', rows: [row('Pre-session plan', 'ON', '16:30', on), row('Window opens', 'ON', '17:00', on), row('Session report', 'ON', '20:15', on), row('Evening log nudge', 'ON', '21:30', on), row('Sunday review', 'ON', '10:00', on), row('Scaling eligibility', 'ONCE', 'single notice, never repeated', off)] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

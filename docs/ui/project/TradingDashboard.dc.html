@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trading Discipline dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:1720px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] DISCIPLINE · PRIMARY</div>
+    <nav aria-label="Discipline views" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:4px;padding:4px;background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px">
+      <a href="TradingDashboard.dc.html" aria-current="page" style="min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#4DB2FF;color:#05070D;text-decoration:none;font:700 13px Rajdhani,sans-serif;letter-spacing:.3px">DASHBOARD</a>
+      <a href="TradingProgression.dc.html" style="min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#8FA3BF;text-decoration:none;font:700 13px Rajdhani,sans-serif;letter-spacing:.3px">PROGRESSION</a>
+      <a href="WeeklyReview.dc.html" style="min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#8FA3BF;text-decoration:none;font:700 13px Rajdhani,sans-serif;letter-spacing:.3px">REVIEW</a>
+    </nav>
+
+    <section style="background:#0A1220;border:1px solid #4DB2FF;box-shadow:0 0 30px rgba(40,140,255,.28);border-radius:6px;padding:14px;display:flex;align-items:center;gap:14px">
+      <div style="width:58px;height:58px;border:1px solid #4DB2FF;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 36px Rajdhani,sans-serif;color:#9BD8FF">D</div>
+      <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;flex:1">
+        <div style="display:flex;flex-direction:column"><span style="font:700 20px 'JetBrains Mono',monospace">36</span><span style="font-size:11px;color:#8FA3BF">stat</span></div>
+        <div style="display:flex;flex-direction:column"><span style="font:700 20px 'JetBrains Mono',monospace">7</span><span style="font-size:11px;color:#8FA3BF">session streak</span></div>
+        <div style="display:flex;flex-direction:column"><span style="font:700 20px 'JetBrains Mono',monospace">13d</span><span style="font-size:11px;color:#8FA3BF">no revenge</span></div>
+      </div>
+    </section>
+
+    <section style="background:#0C1628;border:1px solid rgba(77,178,255,.5);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font:700 17px Rajdhani,sans-serif;letter-spacing:1px">TODAY · IN WINDOW</span>
+        <span style="font:700 18px 'JetBrains Mono',monospace;color:#9BD8FF">01:18 left</span>
+      </div>
+      <div style="height:6px;background:#111C30;border-radius:3px;overflow:hidden"><div style="width:57%;height:100%;background:#4DB2FF;box-shadow:0 0 10px #4DB2FF"></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8FA3BF"><span>Plan ✓ written 16:40</span><span>Report · pending</span><span>max Dollar SL $20</span></div>
+      <a href="TradeLog.dc.html" style="min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #4DB2FF;border-radius:4px;text-decoration:none;font:700 15px Rajdhani,sans-serif;letter-spacing:1px;color:#E6F1FF;background:rgba(77,178,255,.15)">REPORT SESSION</a>
+    </section>
+
+    <section style="border:1px dashed rgba(155,216,255,.55);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">THIS WEEK'S FOCUS</span>
+      <span style="font-size:14px">Wait for the 15m candle close before entering at a zone.</span>
+      <span style="font-size:11px;color:#8FA3BF">Set in Sunday's review · graded next Sunday</span>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">ADHERENCE</span>
+        <span style="font-size:12px;color:#8FA3BF">7 sessions <b style="color:#E6F1FF;font-family:'JetBrains Mono',monospace">96%</b> · all 22 <b style="color:#E6F1FF;font-family:'JetBrains Mono',monospace">94%</b></span>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:4px;height:56px" aria-label="Adherence by session, last 12 sessions" role="img">
+        <sc-for list="{{adh}}" as="a" hint-placeholder-count="12"><div style="{{a.style}}"></div></sc-for>
+      </div>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between"><span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">VIOLATIONS BY RULE</span><span style="font-size:12px;color:#8FA3BF">all 22 sessions</span></div>
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="4">
+        <div style="display:grid;grid-template-columns:150px 1fr 24px;align-items:center;gap:8px;font-size:12px">
+          <span>{{r.name}}</span>
+          <div style="height:8px;background:#111C30;border-radius:4px;overflow:hidden"><div style="{{r.bar}}"></div></div>
+          <span style="font-family:'JetBrains Mono',monospace;text-align:right">{{r.n}}</span>
+        </div>
+      </sc-for>
+      <div style="font-size:11px;color:#8FA3BF">Orange = major · light = minor · Off-schedule incidents: 0 (major) · Unverified sessions: 0 (not violations)</div>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">RISK</span>
+      <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+        <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#8FA3BF">Maximum approved Dollar SL</span><span style="font:700 20px 'JetBrains Mono',monospace">$20</span><span style="font-size:11px;color:#8FA3BF">Lower amounts are allowed.</span></div>
+        <div style="background:#0F1A2E;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#8FA3BF">Max daily loss</span><span style="font:700 20px 'JetBrains Mono',monospace;color:#8FA3BF">Not set</span><span style="font-size:11px;color:#8FA3BF">locks scaling only</span></div>
+      </div>
+      <div style="font-size:12px;color:#8FA3BF">This week's trade Dollar SL</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{sl}}" as="s" hint-placeholder-count="7"><span style="padding:4px 8px;border:1px solid rgba(77,178,255,.45);border-radius:3px;font:500 12px 'JetBrains Mono',monospace">{{s}}</span></sc-for>
+      </div>
+      <div style="font-size:12px;color:#8FA3BF">Planned risk all within the $20 maximum · stops widened or removed: 0 · slippage recorded: $3 (1 trade) · risk overruns: 0</div>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">SESSIONS · LAST 3 WEEKS</span>
+      <div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:4px;font-size:10px;color:#8FA3BF;text-align:center"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:4px">
+        <sc-for list="{{cal}}" as="c" hint-placeholder-count="21"><div title="{{c.t}}" style="{{c.style}}"></div></sc-for>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#8FA3BF">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#4DB2FF;border-radius:2px"></span> Clean</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #4DB2FF;border-radius:2px;box-sizing:border-box"></span> No-trade</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#C9DDF2;border-radius:2px"></span> Minor</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#FF9F43;border-radius:2px"></span> Violation</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#141C2B;border-radius:2px"></span> Weekend</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#141C2B;border:1.5px solid #FF9F43;border-radius:2px;box-sizing:border-box"></span> Weekend incident</span>
+      </div>
+      <a href="WeekendIncident.dc.html" style="min-height:44px;display:flex;align-items:center;font-size:13px">Report a trade on a non-trading day →</a>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">DISCIPLINE vs OUTCOME</span>
+      <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px;font-size:12px">
+        <div style="padding:10px;border-radius:4px;background:rgba(77,178,255,.18)">Disciplined · win<br><b style="font:700 18px 'JetBrains Mono',monospace">9</b></div>
+        <div style="padding:10px;border-radius:4px;background:rgba(77,178,255,.18);border:1px solid #4DB2FF">Disciplined · loss<br><b style="font:700 18px 'JetBrains Mono',monospace">7</b> <span style="color:#9BD8FF">success</span></div>
+        <div style="padding:10px;border-radius:4px;border:1px solid rgba(255,159,67,.6)">Undisciplined · win<br><b style="font:700 18px 'JetBrains Mono',monospace">1</b> <span style="color:#FFB877">still failure</span></div>
+        <div style="padding:10px;border-radius:4px;border:1px solid rgba(255,159,67,.6)">Undisciplined · loss<br><b style="font:700 18px 'JetBrains Mono',monospace">1</b></div>
+      </div>
+      <div style="font-size:11px;color:#8FA3BF">Shown only when P&amp;L is logged. P&amp;L never affects XP, ranks or scaling.</div>
+    </section>
+  </div>
+  <dc-import name="TabBar" active="discipline" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const vals = [100, 100, 89, 100, 100, 100, 78, 100, 100, 89, 100, 100];
+    const adh = vals.map(v => ({ style: 'flex:1;border-radius:2px 2px 0 0;height:' + Math.round(v * 0.56) + 'px;background:' + (v === 100 ? '#4DB2FF' : v >= 85 ? '#7FC4FF' : '#FF9F43') }));
+    const rule = (name, n, major) => ({ name, n, bar: 'height:100%;width:' + (n * 30) + '%;background:' + (major ? '#FF9F43' : '#C9DDF2') });
+    const states = ['C','C','A','C','M', 'W','W', 'C','C','V','C','A', 'W','W', 'C','C','M','C','C', 'W','W'];
+    const st = { C: ['Clean', 'background:#4DB2FF'], A: ['No-trade', 'border:1.5px solid #4DB2FF;box-sizing:border-box'], M: ['Minor slip', 'background:#C9DDF2'], V: ['Violation', 'background:#FF9F43'], W: ['Weekend', 'background:#141C2B'] };
+    const cal = states.map(s => ({ t: st[s][0], style: 'height:28px;border-radius:3px;' + st[s][1] }));
+    return {
+      adh,
+      rules: [rule('R7 Managed per plan', 2, false), rule('R4 Impulsive trade', 1, true), rule('R8 Hesitation', 1, false), rule('R5 Revenge', 0, true)],
+      sl: ['$16', '$18', '$20', '$15', '$19', '$17', '$18'],
+      cal
+    };
+  }
+}
+</script>
+</body>
+</html>

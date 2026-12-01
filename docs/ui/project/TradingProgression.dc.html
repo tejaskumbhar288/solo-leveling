@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trading progression and Dollar SL scaling</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:1700px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] DISCIPLINE · PROGRESSION</div>
+    <nav aria-label="Discipline views" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:4px;padding:4px;background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px">
+      <a href="TradingDashboard.dc.html" style="min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#8FA3BF;text-decoration:none;font:700 13px Rajdhani,sans-serif;letter-spacing:.3px">DASHBOARD</a>
+      <a href="TradingProgression.dc.html" aria-current="page" style="min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#4DB2FF;color:#05070D;text-decoration:none;font:700 13px Rajdhani,sans-serif;letter-spacing:.3px">PROGRESSION</a>
+      <a href="WeeklyReview.dc.html" style="min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#8FA3BF;text-decoration:none;font:700 13px Rajdhani,sans-serif;letter-spacing:.3px">REVIEW</a>
+    </nav>
+
+    <div style="padding:12px 14px;border-radius:6px;background:#0C1424;border:1px solid rgba(155,216,255,.4);font-size:13px;line-height:1.5;color:#C9D6E8">A higher Dollar SL is a permission you grant yourself, <b style="color:#E6F1FF">not a measure of skill</b>. Staying where you are is always a valid choice.</div>
+
+    <section style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+      <div style="background:#0A1220;border:1px solid #4DB2FF;box-shadow:0 0 22px rgba(40,140,255,.25);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px">
+        <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#4DB2FF">DISCIPLINE</span>
+        <span style="font:700 30px Rajdhani,sans-serif;color:#9BD8FF">D-Rank</span>
+        <span style="font-size:11px;color:#8FA3BF">Earned by behaviour. S-Rank reachable at Tier 1.</span>
+      </div>
+      <div style="background:#0A1220;border:1px solid rgba(143,163,191,.45);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px">
+        <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:1px;color:#8FA3BF">EXPOSURE</span>
+        <span style="font:700 30px Rajdhani,sans-serif">Tier 1</span>
+        <span style="font-size:11px;color:#8FA3BF">Your choice. Never required for any rank.</span>
+      </div>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.4);border-radius:6px;padding:14px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8FA3BF">Maximum approved Dollar SL</span><span style="font:700 30px 'JetBrains Mono',monospace">$20</span><span style="font-size:11px;color:#8FA3BF">Lower amounts are allowed.</span></div>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8FA3BF">Max daily loss</span><span style="font:700 24px 'JetBrains Mono',monospace;color:#8FA3BF">Not set</span><span style="font-size:11px;color:#8FA3BF">only scaling waits on this</span></div>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font:700 17px Rajdhani,sans-serif;letter-spacing:1px">NEXT · TIER 2</span>
+        <span style="padding:4px 8px;border-radius:3px;border:1px solid rgba(143,163,191,.5);font:700 12px Rajdhani,sans-serif;letter-spacing:1px;color:#C9D6E8">NOT ELIGIBLE</span>
+      </div>
+      <div style="font-size:13px;color:#8FA3BF">Tier 2 Dollar SL: <b style="color:#E6F1FF">not configured yet</b></div>
+      <sc-for list="{{reqs}}" as="r" hint-placeholder-count="4">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#0F1A2E;border-radius:4px;font-size:13px">
+          <span>{{r.label}}</span><span style="{{r.style}}">{{r.status}}</span>
+        </div>
+      </sc-for>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8FA3BF"><span>Consecutive disciplined sessions (Mon–Fri only)</span><span style="font-family:'JetBrains Mono',monospace;color:#E6F1FF">7 / 30</span></div>
+        <div style="height:8px;background:#111C30;border-radius:4px;overflow:hidden"><div style="width:23%;height:100%;background:#4DB2FF"></div></div>
+      </div>
+      <button disabled style="min-height:44px;border:1px solid rgba(143,163,191,.35);border-radius:4px;background:transparent;color:#8FA3BF;font:700 15px Rajdhani,sans-serif;letter-spacing:1px">START SCALING REVIEW · LOCKED</button>
+      <a href="ScalingApproval.dc.html" style="font-size:12px;min-height:44px;display:flex;align-items:center">See how review, approval, cooling-off and probation work →</a>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">DOLLAR SL TIERS</span><a href="TradingProgression.dc.html" style="font:600 13px Rajdhani,sans-serif;letter-spacing:1px;min-height:44px;display:flex;align-items:center">EDIT TIERS</a></div>
+      <div style="display:grid;grid-template-columns:44px 1fr 44px 70px;gap:6px;font-size:11px;color:#8FA3BF;padding:0 8px"><span>Tier</span><span>Dollar SL</span><span>Rank</span><span>Run</span></div>
+      <sc-for list="{{tiers}}" as="t" hint-placeholder-count="5">
+        <div style="{{t.style}}"><span style="font-family:'JetBrains Mono',monospace">{{t.n}}</span><span>{{t.sl}}</span><span style="font-family:Rajdhani,sans-serif;font-weight:700">{{t.rank}}</span><span style="font-family:'JetBrains Mono',monospace">{{t.run}}</span></div>
+      </sc-for>
+      <div style="font-size:11px;color:#8FA3BF;line-height:1.5">30 consecutive eligible trading sessions (Tier 2; weekends and holidays never count) → scaling review → one explicit approval → exactly 24-hour cooling-off → activates at the next 03:00 IST → probation for 10 eligible trading sessions. Never applied automatically. Each tier also has its own max daily loss. Step down any time; returning within 60 calendar days of the step-down date needs 10 consecutive disciplined eligible trading sessions.</div>
+    </section>
+
+    <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">LIMITS HISTORY</span>
+      <div role="img" aria-label="Approved Dollar SL has stayed at 20 dollars since onboarding on 2 Nov 2026" style="position:relative;height:110px;border-left:1px solid #2A3A55;border-bottom:1px solid #2A3A55">
+        <div style="position:absolute;left:0;right:0;top:44px;height:2px;background:#4DB2FF;box-shadow:0 0 8px #4DB2FF"></div>
+        <div style="position:absolute;left:-4px;top:39px;width:10px;height:10px;border-radius:50%;background:#4DB2FF"></div>
+        <span style="position:absolute;left:10px;top:20px;font:500 12px 'JetBrains Mono',monospace;color:#9BD8FF">$20 · Tier 1</span>
+        <span style="position:absolute;right:4px;top:54px;font-size:11px;color:#8FA3BF">max daily loss: not set</span>
+        <span style="position:absolute;left:4px;bottom:-20px;font-size:11px;color:#8FA3BF">2 Nov 2026 · onboarded</span>
+        <span style="position:absolute;right:0;bottom:-20px;font-size:11px;color:#8FA3BF">today</span>
+      </div>
+      <div style="height:12px"></div>
+      <div style="font-size:11px;color:#8FA3BF">Every approval and step-down is marked on this line. No XP is ever attached to it.</div>
+    </section>
+  </div>
+  <dc-import name="TabBar" active="discipline" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ok = 'font:700 12px Rajdhani,sans-serif;letter-spacing:1px;color:#9BD8FF';
+    const no = 'font:700 12px Rajdhani,sans-serif;letter-spacing:1px;color:#FFB877';
+    const row = (cur) => 'display:grid;grid-template-columns:44px 1fr 44px 70px;gap:6px;align-items:center;padding:8px;border-radius:4px;font-size:13px;' + (cur ? 'background:rgba(77,178,255,.16);border:1px solid #4DB2FF' : 'border:1px solid rgba(143,163,191,.25);color:#C9D6E8');
+    return {
+      reqs: [
+        { label: 'Trading Rank C or higher', status: 'NOW D', style: no },
+        { label: 'Max daily loss configured', status: 'NOT SET', style: no },
+        { label: 'Run unbroken: no major violation, incident or Unverified session', status: 'OK', style: ok },
+        { label: 'Scaling review, then your explicit approval', status: 'LOCKED', style: no }
+      ],
+      tiers: [
+        { n: '1', sl: '$20 max · current', rank: 'E', run: '—', style: row(true) },
+        { n: '2', sl: 'you set', rank: 'C', run: '30', style: row(false) },
+        { n: '3', sl: 'you set', rank: 'B', run: '40', style: row(false) },
+        { n: '4', sl: 'you set', rank: 'A', run: '60', style: row(false) },
+        { n: '5', sl: 'you set', rank: 'S', run: '80', style: row(false) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Applies the migrations to a scratch database (with a stub of Supabase's auth schema) and runs integrity tests.
+set -euo pipefail
+DB=slr_test
+psql -v ON_ERROR_STOP=1 -q -c "drop database if exists $DB" -c "create database $DB" postgres
+psql -v ON_ERROR_STOP=1 -q $DB <<'SQL'
+create schema if not exists auth;
+create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+SQL
+for f in "$(dirname "$0")"/../migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q $DB -f "$f"; done
+psql -v ON_ERROR_STOP=1 -q $DB -f "$(dirname "$0")/integrity.sql"

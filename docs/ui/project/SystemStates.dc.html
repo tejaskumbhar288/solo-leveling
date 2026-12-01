@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>System windows and rest day states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:3540px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] WINDOWS &amp; STATES</div>
+    <div style="font-size:12px;color:#8FA3BF;line-height:1.5">Each window appears centred over the current screen on a dimmed backdrop and closes with one tap. Every reward line says whether it is base Hunter XP or AXP.</div>
+
+    <sc-for list="{{windows}}" as="w" hint-placeholder-count="10">
+      <section role="dialog" aria-label="{{w.title}}" style="{{w.box}}">
+        <span style="{{w.tagStyle}}">{{w.tag}}</span>
+        <span style="font:700 22px Rajdhani,sans-serif;letter-spacing:1px;text-align:center">{{w.title}}</span>
+        <span style="font-size:13px;color:#C9D6E8;text-align:center;line-height:1.45">{{w.body}}</span>
+        <div style="display:flex;flex-direction:column;gap:4px;width:100%">
+          <sc-for list="{{w.lines}}" as="l" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:#0F1A2E;border-radius:4px;font-size:12px"><span>{{l.k}}</span><span style="font-family:'JetBrains Mono',monospace;color:#9BD8FF;white-space:nowrap">{{l.v}}</span></div>
+          </sc-for>
+        </div>
+        <button style="min-height:44px;width:100%;border:1px solid #4DB2FF;border-radius:4px;background:rgba(77,178,255,.14);color:#E6F1FF;font:700 14px Rajdhani,sans-serif;letter-spacing:2px">{{w.btn}}</button>
+      </section>
+    </sc-for>
+
+    <div style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF;margin-top:6px">REST DAY · CONFIRMATION SHEET</div>
+    <section aria-label="Declare rest day" style="background:#0C1526;border:1px solid #4DB2FF;border-radius:10px 10px 6px 6px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.6)">
+      <div style="width:40px;height:4px;border-radius:2px;background:#2A3A55;align-self:center"></div>
+      <span style="font:700 20px Rajdhani,sans-serif;letter-spacing:1px">Declare today a rest day?</span>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:#C9D6E8;line-height:1.6">
+        <li>All streaks freeze: Hunter, Discipline and attribute streaks, and the scaling run.</li>
+        <li>No quest Hunter XP or AXP today, and the day doesn't count as failed.</li>
+        <li>1 rest day per week (Mon–Sun). You have 1 left.</li>
+        <li>Declare it before today resets at 03:00, and before you log anything today.</li>
+        <li>On a trading day: no session is expected. If you trade anyway, report it as normal.</li>
+      </ul>
+      <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px">
+        <button style="min-height:44px;border:1px solid rgba(143,163,191,.45);border-radius:4px;background:transparent;color:#E6F1FF;font:700 14px Rajdhani,sans-serif">CANCEL</button>
+        <button style="min-height:44px;border:1px solid #4DB2FF;border-radius:4px;background:#4DB2FF;color:#05070D;font:700 14px Rajdhani,sans-serif">DECLARE REST</button>
+      </div>
+    </section>
+
+    <div style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF;margin-top:6px">REST DAY · QUEST BOARD STATE</div>
+    <section style="background:#0A1220;border:1px dashed rgba(155,216,255,.6);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9BD8FF" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+      <span style="font:700 22px Rajdhani,sans-serif;letter-spacing:2px">REST DAY</span>
+      <span style="font-size:13px;color:#C9D6E8;line-height:1.5">All streaks are frozen. No quests today. New quests appear at 03:00.</span>
+      <span style="font-size:12px;color:#8FA3BF">Hunter streak 25 · Discipline streak 7 · both unchanged</span>
+    </section>
+  </div>
+  <dc-import name="TabBar" active="quests" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3540}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const box = (kind) => 'background:#0A1220;border-radius:6px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;border:' + (kind === 'calm' ? '1px solid rgba(201,221,242,.55)' : '1.5px solid #4DB2FF;box-shadow:0 0 30px rgba(40,140,255,.35)');
+    const tag = (kind) => 'font:700 11px "JetBrains Mono",monospace;letter-spacing:2px;padding:3px 8px;border-radius:2px;' + (kind === 'calm' ? 'color:#C9D6E8;border:1px solid rgba(201,221,242,.55)' : 'color:#05070D;background:#9BD8FF');
+    const w = (t, title, body, lines, kind) => ({ tag: t, title, body, lines, box: box(kind), tagStyle: tag(kind), btn: t === 'RISK OVERRUN' ? 'ACKNOWLEDGE · CLOSE TRADING TODAY' : 'CONTINUE' });
+    return {
+      windows: [
+        w('QUEST COMPLETE', '[INTELLIGENCE] STANDARD REACHED', '5 NeetCode problems logged.', [{ k: 'Base Hunter XP · pending until the day finalizes', v: '25' }, { k: 'Intelligence AXP (never multiplied) · pending', v: '23' }], ''),
+        w('DAY FINALIZED', 'TUE 1 DEC · REWARDS CREDITED', 'The grace period ended, so the day is locked and credited once.', [{ k: 'Hunter streak', v: '25 → 26' }, { k: 'Discipline streak', v: '7 → 8' }, { k: 'Base total incl. Clear Bonus', v: '165' }, { k: '× streak 26 multiplier', v: '×1.15' }, { k: '189.75, rounded half up', v: '+190 Hunter XP' }], ''),
+        w('LEVEL UP', 'LEVEL 20 → 21', 'Hunter XP filled the level bar. Levels come from Hunter XP only.', [{ k: 'Next level needs', v: '500 Hunter XP' }], ''),
+        w('RANK UP', 'INTELLIGENCE E → D', 'All locks open: 600 AXP and the D-Rank gates. D-Rank has no trial.', [{ k: 'Rank-ups pay no XP; a passed Reassessment Trial (C-Rank and up) pays', v: '100 Hunter XP' }], ''),
+        w('ACHIEVEMENT', 'RULE KEEPER · RARE', '20 Clean sessions with every rule followed.', [{ k: 'Hunter XP (not multiplied, no AXP)', v: '+50' }], ''),
+        w('WEEKLY RAID CLEAR', 'ALL 5 CHALLENGES', 'Unbroken Blade, Iron Week, Lexicon Hunt, Dungeon Sweep and Mind Gate cleared.', [{ k: '5 challenges × 75 Hunter XP (not multiplied)', v: '+375' }, { k: 'Raid Clear bonus (not multiplied)', v: '+100' }], ''),
+        w('SESSION RECORDED', 'VIOLATION · R5 REVENGE TRADE', 'Thanks for reporting honestly. Your Hunter streak continues.', [{ k: 'Discipline streak', v: '7 → 0' }, { k: 'Scaling run', v: '7 → 0' }, { k: 'XP removed', v: 'none' }], 'calm'),
+        w('RISK OVERRUN', 'DAILY LOSS LIMIT EXCEEDED', 'Your actual loss today passed your max daily loss. Trading is closed for the rest of today. A short risk review is required before your next session.', [{ k: 'Over the limit', v: '[AMOUNT]' }, { k: 'Slippage contributed', v: 'Yes / No' }, { k: 'Violation', v: 'none · not misconduct' }, { k: 'Discipline streak', v: 'unchanged' }], 'calm'),
+        w('TIER REVERTED', 'TIER 2 → TIER 1', 'A late-reported incident on [DATE] broke the run that qualified you for Tier 2, so the System reverted your Dollar SL.', [{ k: 'Maximum approved Dollar SL', v: '$20' }, { k: 'Scaling run', v: 'reset to 0' }, { k: 'Counted as a violation', v: 'no' }, { k: 'XP, AXP, ranks', v: 'unchanged' }], 'calm')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Achievements and statistics</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#05070D}a{color:#9BD8FF}a:hover{color:#E6F1FF}</style>
+</helmet>
+<div style="width:390px;height:1300px;box-sizing:border-box;background:#05070D;color:#E6F1FF;font-family:Inter,sans-serif;display:flex;flex-direction:column">
+  <div style="padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:#4DB2FF">[ SYSTEM ] REPORTS</div>
+    <div role="tablist" aria-label="Reports view" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px;padding:4px;background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px">
+      <button role="tab" onClick="{{showAch}}" style="{{achTab}}">ACHIEVEMENTS</button>
+      <button role="tab" onClick="{{showStats}}" style="{{statTab}}">STATISTICS</button>
+    </div>
+    <a href="SystemAnalysis.dc.html" style="min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:1px dashed rgba(155,216,255,.6);border-radius:6px;text-decoration:none;color:#E6F1FF;background:#0C1424"><span style="font:700 15px Rajdhani,sans-serif;letter-spacing:1px;white-space:nowrap">SYSTEM ANALYSIS</span><span style="font-size:11px;color:#9BD8FF;text-align:right">3 findings · 4 awaiting →</span></a>
+
+    <sc-if value="{{isAch}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <section style="background:#0A1220;border:1px solid rgba(77,178,255,.45);box-shadow:0 0 22px rgba(40,140,255,.18);border-radius:6px;padding:14px;display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#8FA3BF">Unlocked</span><span style="font:700 26px 'JetBrains Mono',monospace">8 <span style="font-size:14px;color:#8FA3BF">/ 38</span></span></div>
+          <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end"><span style="font-size:12px;color:#8FA3BF">Equipped title · cosmetic</span><span style="font:700 18px Rajdhani,sans-serif;color:#9BD8FF">Awakened</span></div>
+        </section>
+        <div style="font-size:11px;color:#8FA3BF;line-height:1.5">Rewards: Common 25 · Rare 50 · Epic 100 Hunter XP. Achievements never give AXP and are never multiplied.</div>
+        <div style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">DISCIPLINE</div>
+        <sc-for list="{{disc}}" as="a" hint-placeholder-count="5">
+          <div style="{{a.card}}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:.5px">{{a.name}}</span>
+              <span style="{{a.tierStyle}}">{{a.tier}}</span>
+            </div>
+            <span style="font-size:12px;color:#8FA3BF">{{a.cond}}</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1;height:5px;background:#111C30;border-radius:3px;overflow:hidden"><div style="{{a.bar}}"></div></div>
+              <span style="font:500 12px 'JetBrains Mono',monospace;color:#C9D6E8">{{a.prog}}</span>
+            </div>
+          </div>
+        </sc-for>
+        <div style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4DB2FF">GENERAL</div>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+          <sc-for list="{{gen}}" as="g" hint-placeholder-count="6">
+            <div style="{{g.card}}"><span style="font:700 15px Rajdhani,sans-serif">{{g.name}}</span><span style="font-size:11px;color:#8FA3BF">{{g.note}}</span></div>
+          </sc-for>
+        </div>
+        <div style="font-size:11px;color:#8FA3BF">No achievement is ever tied to Dollar SL, tier changes or profit.</div>
+        <div style="font-size:11px;color:#8FA3BF;line-height:1.5">If a late-reported incident means an achievement’s criteria no longer hold, it is tagged <span style="color:#C9D6E8;border:1px dashed rgba(143,163,191,.7);border-radius:3px;padding:0 4px">HISTORICALLY INVALIDATED</span>. It keeps its unlock date, and its Hunter XP is never taken back.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isStats}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <section style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+            <div style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#8FA3BF">{{k.label}}</span><span style="font:700 22px 'JetBrains Mono',monospace">{{k.value}}</span></div>
+          </sc-for>
+        </section>
+        <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">HUNTER BALANCE · AXP THIS MONTH</span>
+          <sc-for list="{{axp}}" as="x" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;font-size:12px">
+              <span style="font-family:Rajdhani,sans-serif;font-weight:700">{{x.k}}</span>
+              <div style="height:10px;background:#111C30;border-radius:5px;overflow:hidden"><div style="{{x.bar}}"></div></div>
+              <span style="font-family:'JetBrains Mono',monospace;text-align:right">{{x.v}}</span>
+            </div>
+          </sc-for>
+          <div style="font-size:11px;color:#8FA3BF">D-Rank needs 600 AXP (three-quarters of a full bar)</div>
+        </section>
+        <section style="background:#0A1220;border:1px solid rgba(77,178,255,.3);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:700 16px Rajdhani,sans-serif;letter-spacing:1px">QUESTS AT STANDARD OR BETTER</span>
+          <sc-for list="{{rates}}" as="r" hint-placeholder-count="5">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{r.k}}</span><span style="font-family:'JetBrains Mono',monospace">{{r.v}}</span></div>
+          </sc-for>
+        </section>
+        <section style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+          <div style="background:#0C1628;border:1px solid #4DB2FF;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font:500 11px 'JetBrains Mono',monospace;color:#4DB2FF">MOST IMPROVED CONSISTENCY</span><span style="font-size:13px">Insufficient data · no previous month with ≥8 Standard opportunities (first month)</span></div>
+          <div style="background:#0A1220;border:1px solid rgba(255,159,67,.55);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font:500 11px 'JetBrains Mono',monospace;color:#FFB877">MOST NEGLECTED</span><span style="font-size:13px">Analytical · 65% Standard completion (17 of 26 opportunities)</span></div>
+        </section>
+        <a href="Achievements.dc.html" style="min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #4DB2FF;border-radius:4px;text-decoration:none;font:700 15px Rajdhani,sans-serif;letter-spacing:1px;color:#E6F1FF">OPEN MONTHLY REPORT</a>
+      </div>
+    </sc-if>
+  </div>
+  <dc-import name="TabBar" active="reports" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'ach' }; }
+  renderVals() {
+    const isAch = this.state.tab === 'ach';
+    const tab = (on) => 'min-height:44px;border-radius:4px;border:none;font:700 15px Rajdhani,sans-serif;letter-spacing:1px;cursor:pointer;' + (on ? 'background:#4DB2FF;color:#05070D' : 'background:transparent;color:#8FA3BF');
+    const dcard = (done) => 'background:#0A1220;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;border:1px solid ' + (done ? '#4DB2FF;box-shadow:0 0 18px rgba(40,140,255,.25)' : 'rgba(77,178,255,.25)');
+    const tierStyle = (t) => 'font:700 11px Rajdhani,sans-serif;letter-spacing:1px;padding:3px 6px;border-radius:3px;' + (t === 'EPIC' ? 'color:#05070D;background:#9BD8FF' : t === 'RARE' ? 'color:#9BD8FF;border:1px solid #4DB2FF' : 'color:#8FA3BF;border:1px solid rgba(143,163,191,.4)');
+    const d = (name, tier, cond, cur, max, done) => ({ name: (done ? '✓ ' : '') + name, tier, tierStyle: tierStyle(tier), cond, prog: cur + ' / ' + max, card: dcard(done), bar: 'height:100%;background:#4DB2FF;width:' + Math.min(100, Math.round(cur / max * 100)) + '%' });
+    const g = (name, note, done) => ({ name: (done ? '✓ ' : '') + name, note, card: 'border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:2px;' + (done ? 'background:rgba(77,178,255,.12);border:1px solid rgba(77,178,255,.6)' : 'background:#0A1220;border:1px dashed rgba(143,163,191,.4);color:#C9D6E8') });
+    const bar = (v, max) => 'height:100%;background:#4DB2FF;width:' + Math.round(v / max * 100) + '%;box-shadow:inset ' + '-1px 0 0 #05070D';
+    return {
+      isAch, isStats: !isAch,
+      achTab: tab(isAch), statTab: tab(!isAch),
+      showAch: () => this.setState({ tab: 'ach' }),
+      showStats: () => this.setState({ tab: 'stats' }),
+      disc: [
+        d('Master of Discipline', 'EPIC', '30-session Discipline streak', 7, 30, false),
+        d('Emotionless Hunter', 'RARE', '30 days with no revenge trade', 13, 30, false),
+        d('Rule Keeper', 'RARE', '20 Clean sessions, every rule Yes', 12, 20, false),
+        d('Patient Hunter I', 'COMMON', 'A disciplined no-valid-setup day', 1, 1, true),
+        d('Unbroken Weeks I', 'COMMON', 'A week with zero major violations', 1, 1, true)
+      ],
+      gen: [g('First Blood', 'Day 1', true), g('Unstoppable', '7-day streak', true), g('Arise', 'Streak restored', true), g('Problem Solver I', '100 problems', true), g('Wordsmith I', '100 words', true), g('Iron Body I', '20 workouts', true), g('Double Dungeon', 'All Bonus in one day', false), g('Balanced Hunter', 'All five at D', false)],
+      kpis: [{ label: 'Hunter XP · Nov', value: '5,376' }, { label: 'Level', value: '1 → 20' }, { label: 'Best streak', value: '25 d' }, { label: 'Weekly Raid Clears', value: '1 / 4' }],
+      axp: [{ k: 'DIS', v: 720 }, { k: 'STR', v: 740 }, { k: 'COM', v: 741 }, { k: 'INT', v: 591 }, { k: 'ANA', v: 554 }].map(x => ({ ...x, bar: bar(x.v, 800) })),
+      rates: [{ k: 'Discipline · trading sessions', v: '21 / 22' }, { k: 'Strength', v: '22 / 26' }, { k: 'Communication', v: '22 / 26' }, { k: 'Intelligence', v: '22 / 26' }, { k: 'Analytical', v: '17 / 26' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] DB integrity tests (real Postgres 16): append-only ledger, duplicate-credit block, FR-46 source check, no negative XP, ranks never drop, finalized day read-only
 - [x] DB allowlist tests: a second account is impossible, case-insensitive match, no RLS policy on `allowed_emails`, `bootstrap_user` idempotent, Tier 1 = $20 with max daily loss Not set, 11 rules R1–J
 - [x] Supabase local config (`supabase/config.toml`: magic link, sign-ups off, Mumbai in prod), `seed.sql`, auth allowlist migration (`allowed_emails` + `auth.users` trigger + `bootstrap_user`), 15 DB integrity checks
-- [ ] `packages/contracts` (Zod schemas for every command/read model)
+- [x] `packages/contracts`: Zod schemas for all 11 log kinds, every trading / scaling / settings / review command and every Stage 5 read model, the problem+json code table, and the endpoint registry the API router and the typed client are both built from — 30 tests
 - [ ] `apps/web` shell: Vite + React + PWA + Stage 4 design tokens + tab bar
 - [ ] GitHub Actions CI (engine tests, DB tests, typecheck)
 

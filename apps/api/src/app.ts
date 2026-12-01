@@ -2,12 +2,16 @@
 // inputs and call the engine, repositories run SQL. No rule is implemented here.
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { BASE_PATH, problem, type Problem } from '@slr/contracts';
+import {
+  BASE_PATH, COMMANDS, CreateLog, DeclareRest, LocalDay, UpdateLog, problem, type Problem,
+} from '@slr/contracts';
 import type { Db } from './lib/db';
 import { verifyBearer, verifyTickSecret, type AuthConfig, type Principal } from './lib/auth';
-import { ProblemError, translatePgError } from './lib/idempotency';
+import { ProblemError, fail, requireIdempotencyKey, translatePgError, withIdempotency } from './lib/idempotency';
 import { prepare } from './services/days';
 import { buildStatus } from './services/status';
+import { buildBoard } from './services/board';
+import { createLog, declareRest, deleteLog, updateLog } from './services/logs';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -74,9 +78,101 @@ export function createApp(cfg: AppConfig) {
     return c.json(await buildStatus(cfg.db, userId, snapshot, today, nowMs));
   });
 
+  app.get('/days/:date/board', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const date = parseDay(c.req.param('date'));
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    // A day the user has never opened (far future, or before the account) has no board.
+    const known = await cfg.db.selectFrom('days').select('day')
+      .where('user_id', '=', userId).where('day', '=', date).executeTakeFirst();
+    if (!known) fail('NOT_FOUND', `no board for ${date}`);
+    void today;
+    return c.json(await buildBoard(cfg.db, userId, date, snapshot, nowMs));
+  });
+
+  // ---- commands. Each one validates its body against the contract, runs under the
+  // Idempotency-Key, and returns the read model its screen repaints from.
+  const boardAfter = async (userId: string, day: string, nowMs: number) => {
+    const { snapshot } = await prepare(cfg.db, userId, nowMs);
+    return buildBoard(cfg.db, userId, day, snapshot, nowMs);
+  };
+
+  app.post('/logs', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.createLog.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+
+    const r = await withIdempotency(cfg.db, userId, key, 'POST /logs', async (trx) => {
+      const day = await createLog(trx, userId, body as CreateLog, new Date(nowMs).toISOString());
+      return { day };
+    });
+    return c.json(await boardAfter(userId, (r.body as { day: string }).day, nowMs));
+  });
+
+  app.patch('/logs/:id', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.updateLog.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+
+    const r = await withIdempotency(cfg.db, userId, key, 'PATCH /logs/:id', async (trx) => {
+      const day = await updateLog(trx, userId, c.req.param('id'), body as UpdateLog, new Date(nowMs).toISOString());
+      return { day };
+    });
+    return c.json(await boardAfter(userId, (r.body as { day: string }).day, nowMs));
+  });
+
+  app.delete('/logs/:id', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    await prepare(cfg.db, userId, nowMs);
+
+    const r = await withIdempotency(cfg.db, userId, key, 'DELETE /logs/:id', async (trx) => {
+      const day = await deleteLog(trx, userId, c.req.param('id'), new Date(nowMs).toISOString());
+      return { day };
+    });
+    return c.json(await boardAfter(userId, (r.body as { day: string }).day, nowMs));
+  });
+
+  app.post('/days/:date/rest', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const date = parseDay(c.req.param('date'));
+    parse(DeclareRest, await c.req.json().catch(() => ({})));
+    await prepare(cfg.db, userId, nowMs);
+
+    await withIdempotency(cfg.db, userId, key, 'POST /days/:date/rest', async (trx) => {
+      await declareRest(trx, userId, date);
+      return { day: date };
+    });
+    return c.json(await boardAfter(userId, date, nowMs));
+  });
+
   app.get('/health', (c) => c.json({ ok: true }));
 
   return app;
 }
 
 export type App = ReturnType<typeof createApp>;
+
+/** Validate a body against its contract, answering VALIDATION_FAILED with the field paths. */
+function parse<T>(schema: { safeParse: (v: unknown) => { success: boolean; data?: T; error?: { issues: { path: PropertyKey[]; message: string }[] } } }, body: unknown): T {
+  const r = schema.safeParse(body);
+  if (r.success) return r.data as T;
+  fail('VALIDATION_FAILED', undefined, {
+    errors: (r.error?.issues ?? []).map((i) => ({ path: i.path.join('.'), message: i.message })),
+  });
+  throw new Error('unreachable');
+}
+
+const parseDay = (raw: string | undefined): string => {
+  const r = LocalDay.safeParse(raw);
+  if (!r.success) fail('VALIDATION_FAILED', 'the date must be YYYY-MM-DD');
+  return r.data as string;
+};

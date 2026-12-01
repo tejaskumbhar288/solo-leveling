@@ -38,13 +38,15 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Weekly review pattern detection (5.6, all six patterns, each evidence-gated), System Analysis (section 9, every rule with its documented minimum and "Insufficient data" below it), monthly callouts (D26 / AC-58)
 - [x] Late-incident recalculation (`recalculateFrom`): replays the status track, amends the weeks (original time kept), reconciles achievement validity, and emits D30 cancel / System revert. Plus the corrective recompute (A5), which credits a shortfall and only RECORDS an excess. A property test over 200 random histories asserts the reward track never moves.
 
-## Phase P2 — API (Hono on Supabase Edge Functions) — 24 tests passing
+## Phase P2 — API (Hono on Supabase Edge Functions) — 51 tests passing
 - [x] `apps/api`: Hono app, Kysely schema types, JWT verification + one-address allowlist checked on EVERY request, constant-time tick secret, problem+json error mapping (including the migration's own P0001/P0002/P0003)
 - [x] Idempotency middleware: `command_log` replay, the same key on a different endpoint refused, concurrent duplicate sends resolved
 - [x] Lazy finalization: `prepare()` opens today and yesterday then finalizes every overdue day in date order; verified a 10-day catch-up and that finalizing twice credits nothing twice
 - [x] `GET /status` end to end, contract-validated, and **verified in the browser against the real database**
 - [x] Supabase Edge Function entry (`supabase/functions/api/index.ts`) + import map
-- [ ] Remaining commands and read models: logs, board, session, scaling, reviews, reports, settings, notifications, export/import, `/internal/tick` job set
+- [x] `GET /days/:date/board`: the Quest Board read model with per-tier requirement wording and progress counters from the approved boards, pending XP, rest-day state and the Arise / Return / dormant / non-trading / finalized banners
+- [x] `POST /logs`, `PATCH /logs/:id`, `DELETE /logs/:id` (soft), `POST /days/:date/rest` — contract-validated, idempotent, each returning the board so the screen needs no second request
+- [ ] Remaining commands and read models: session, scaling, reviews, reports, settings, notifications, export/import, `/internal/tick` job set
 
 ## Phase P3–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)

@@ -16,6 +16,7 @@ import {
   acknowledgeOverrun, buildSessionView, checkIn, completeRiskReview, reportIncident,
   savePlan, submitNoTrade, submitReport,
 } from './services/session';
+import { buildDashboard } from './services/dashboard';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -164,6 +165,13 @@ export function createApp(cfg: AppConfig) {
     return buildSessionView(cfg.db, userId, day, nowMs);
   };
 
+  app.get('/discipline/dashboard', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildDashboard(cfg.db, userId, snapshot, today, nowMs));
+  });
+
   app.get('/trading/sessions/:date', async (c) => {
     const { userId } = c.get('principal');
     const nowMs = c.get('nowMs');
@@ -238,7 +246,9 @@ export function createApp(cfg: AppConfig) {
       const id = await reportIncident(trx, userId, body as never);
       return { id };
     });
-    return c.json({ ok: true, replayed: r.replayed, incidentId: (r.body as { id: string }).id });
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    const dash = await buildDashboard(cfg.db, userId, snapshot, today, nowMs);
+    return c.json({ ...dash, incidentId: (r.body as { id: string }).id });
   });
 
   app.post('/trading/risk-overruns/:id/acknowledge', async (c) => {
@@ -251,7 +261,8 @@ export function createApp(cfg: AppConfig) {
       await acknowledgeOverrun(trx, userId, c.req.param('id'), b.reason, b.slippageContributed, nowMs);
       return { ok: true };
     });
-    return c.json({ ok: true });
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildDashboard(cfg.db, userId, snapshot, today, nowMs));
   });
 
   app.post('/trading/risk-reviews', async (c) => {
@@ -264,7 +275,8 @@ export function createApp(cfg: AppConfig) {
       await completeRiskReview(trx, userId, b.overrunId, body, nowMs);
       return { ok: true };
     });
-    return c.json({ ok: true });
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildDashboard(cfg.db, userId, snapshot, today, nowMs));
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

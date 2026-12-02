@@ -2,6 +2,7 @@
 // no component invents a colour, a radius or a tap target.
 import type { CSSProperties, ReactNode } from 'react';
 import './primitives.css';
+import './forms.css';
 
 type Div = { children?: ReactNode; className?: string; style?: CSSProperties };
 

@@ -1,0 +1,67 @@
+/* Form primitives shared by every screen.
+ *
+ * These were originally in the quests stylesheet, which meant the discipline screens
+ * rendered their inputs and chips with the browser's own light-grey defaults. Anything
+ * more than one feature uses belongs here.
+ */
+
+.slr-field { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.slr-field__label { font-size: var(--fs-small); color: var(--text-muted); }
+
+.slr-input {
+  min-height: var(--tap);
+  box-sizing: border-box;
+  background: var(--bg-bar);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  color: var(--text);
+  padding: 0 var(--gap-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-body-lg);
+}
+.slr-input::placeholder { color: var(--text-muted); }
+
+.slr-textarea {
+  box-sizing: border-box;
+  background: var(--bg-bar);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  color: var(--text);
+  padding: var(--gap-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-body-lg);
+  resize: vertical;
+}
+
+.slr-chips { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.slr-chips__row { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
+.slr-chip {
+  min-height: 40px;
+  padding: 0 var(--gap-lg);
+  border-radius: var(--r);
+  background: transparent;
+  border: 1px solid rgba(143, 163, 191, 0.4);
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body);
+  letter-spacing: 0.5px;
+}
+.slr-chip--on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* The "After saving: …" line on a log sheet, and the same treatment elsewhere. */
+.slr-calculated {
+  border-top: 1px solid var(--line-inner);
+  padding-top: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.slr-calculated__label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--fs-tiny);
+  letter-spacing: var(--ls-label);
+  color: var(--accent);
+}
+.slr-calculated__text { font-size: var(--fs-small); color: var(--text-soft); line-height: 1.45; }

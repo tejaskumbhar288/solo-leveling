@@ -18,6 +18,25 @@ interface RuleDefRow {
   active?: boolean; autoChecked?: boolean; requiresMaxDailyLoss?: boolean;
 }
 
+/**
+ * PRD 5.3. The rule ids a report may answer are exactly the day's own rule set — the
+ * version the day pinned when it opened. An id that set does not contain is refused
+ * rather than dropped: a typo must never read as "rule followed", and a rule retired
+ * yesterday must not come back to life through a stale client.
+ */
+async function requireKnownRules(db: Db, userId: string, day: LocalDay, answers: Record<string, boolean>): Promise<void> {
+  const ids = Object.keys(answers);
+  if (!ids.length) return;
+  const cfg = await resolveConfig(db, userId, day);
+  const known = new Set((cfg.rules as RuleDefRow[]).map((r) => r.id as string));
+  const unknown = ids.filter((id) => !known.has(id));
+  if (unknown.length) {
+    fail('VALIDATION_FAILED', `${day} has no rule ${unknown.join(', ')}`, {
+      errors: unknown.map((id) => ({ path: `answers.${id}`, message: 'that rule is not in this day\'s rule set' })),
+    });
+  }
+}
+
 async function dayRow(db: Db, userId: string, day: LocalDay) {
   const row = await db
     .selectFrom('days').select(['day_type', 'is_rest', 'status'])
@@ -113,6 +132,7 @@ export async function submitReport(
   db: Db, userId: string, day: LocalDay, cmd: SubmitSessionReport, nowMs: number,
 ): Promise<void> {
   await requireTradingDay(db, userId, day);
+  await requireKnownRules(db, userId, day, cmd.answers);
   const risk = await riskProfileAt(db, userId, new Date(nowMs));
   const id = await ensureSession(db, userId, day);
 
@@ -220,6 +240,7 @@ export async function submitNoTrade(db: Db, userId: string, day: LocalDay, cmd: 
  * untouched; only the Discipline streak and the scaling run are affected.
  */
 export async function reportIncident(db: Db, userId: string, cmd: ReportIncident): Promise<string> {
+  await requireKnownRules(db, userId, cmd.day, cmd.answers);
   const broken = new Set<string>(['R1']);
   for (const [id, followed] of Object.entries(cmd.answers)) {
     if (followed === false) broken.add(id);

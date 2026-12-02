@@ -21,8 +21,12 @@ import { buildReview, resolveWeek, submitReview } from './services/review';
 import { buildAttribute } from './services/attribute';
 import {
   approveUpgrade, buildProgression, buildScalingState, cancelUpgrade, confirmLimitRaise,
-  setMaxDailyLoss, startAssessment, stepDownTier, submitAssessmentReview,
+  setMaxDailyLoss, setTiers, startAssessment, stepDownTier, submitAssessmentReview,
 } from './services/scaling';
+import {
+  buildSettings, equipTitle, guardApprovedDollarSl, setGeneral, setHolidays, setQuestTargets,
+  setRestPolicy, setRules, setSchedule, setStrengthBaselines,
+} from './services/settings';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -434,6 +438,71 @@ export function createApp(cfg: AppConfig) {
       return { week };
     });
     return c.json(await buildReview(cfg.db, userId, week));
+  });
+
+  // ---- profile and settings (board 10, FR-02). Every change applies from the next day.
+  const settingsAfter = async (userId: string, nowMs: number) => {
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return buildSettings(cfg.db, userId, snapshot, today, nowMs);
+  };
+
+  app.get('/settings', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    return c.json(await settingsAfter(userId, nowMs));
+  });
+
+  /** One helper, because all eight settings commands have the same shape. */
+  const settingsCommand = <N extends keyof typeof COMMANDS>(
+    name: N, method: 'put' | 'post', path: string,
+    run: (trx: Db, userId: string, body: never, today: string, nowMs: number) => Promise<void>,
+  ) => {
+    app[method](path, async (c) => {
+      const { userId } = c.get('principal');
+      const nowMs = c.get('nowMs');
+      const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+      // The schema is picked by name at runtime, so the body is validated against a union
+      // of schemas here and narrowed by the handler that receives it.
+      const body = parse<unknown>(COMMANDS[name].body, await c.req.json().catch(() => ({})));
+      const { today } = await prepare(cfg.db, userId, nowMs);
+      await withIdempotency(cfg.db, userId, key, `${method.toUpperCase()} ${path}`, async (trx) => {
+        await run(trx, userId, body as never, today, nowMs);
+        return { ok: true };
+      });
+      return c.json(await settingsAfter(userId, nowMs));
+    });
+  };
+
+  settingsCommand('setGeneralSettings', 'put', '/settings/general',
+    (trx, userId, body, today) => setGeneral(trx, userId, body, today));
+  settingsCommand('setSchedule', 'put', '/settings/schedule',
+    (trx, userId, body, today) => setSchedule(trx, userId, body, today));
+  settingsCommand('setHolidays', 'put', '/settings/holidays',
+    (trx, userId, body) => setHolidays(trx, userId, (body as { holidays: never[] }).holidays));
+  settingsCommand('setQuestTargets', 'put', '/settings/targets',
+    (trx, userId, body, today) => setQuestTargets(trx, userId, (body as { targets: unknown }).targets, today));
+  settingsCommand('setRules', 'put', '/settings/rules',
+    (trx, userId, body, today) => setRules(trx, userId, (body as { rules: never[] }).rules, today));
+  settingsCommand('setRestPolicy', 'put', '/settings/rest',
+    (trx, userId, body, today) => setRestPolicy(trx, userId, (body as { restDaysPerWeek: number }).restDaysPerWeek, today));
+  settingsCommand('setStrengthBaselines', 'put', '/settings/strength-baselines',
+    (trx, userId, body, _today, nowMs) => setStrengthBaselines(trx, userId, body, nowMs));
+  settingsCommand('equipTitle', 'post', '/titles/equip',
+    (trx, userId, body) => equipTitle(trx, userId, (body as { code: string | null }).code));
+
+  // The tiers are the one settings write with a rule behind it (AC-30), so it has its own route.
+  app.put('/settings/tiers', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.setTiers.body, await c.req.json()) as { tiers: never[] };
+    await prepare(cfg.db, userId, nowMs);
+    await guardApprovedDollarSl(cfg.db, userId, body.tiers, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'PUT /settings/tiers', async (trx) => {
+      await setTiers(trx, userId, body.tiers);
+      return { ok: true };
+    });
+    return c.json(await settingsAfter(userId, nowMs));
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

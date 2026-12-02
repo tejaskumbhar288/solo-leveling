@@ -38,7 +38,8 @@ export const TradeEntry = z.object({
 export type TradeEntry = z.infer<typeof TradeEntry>;
 
 /** Yes = the rule was followed. R3a is overwritten by the server's auto-check. */
-export const RuleAnswers = z.partialRecord(RuleId, z.boolean());
+/** Keys are shape-checked here; the API checks them against the day's rule set. */
+export const RuleAnswers = z.record(RuleId, z.boolean());
 export type RuleAnswers = z.infer<typeof RuleAnswers>;
 
 /** POST /trading/sessions/:date/report — the traded branch of the Session report board. */

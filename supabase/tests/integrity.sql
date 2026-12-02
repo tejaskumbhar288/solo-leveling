@@ -100,4 +100,24 @@ begin
   select count(*) into n from settings_versions where user_id = u;
   if n <> 2 then raise exception 'FAIL: could not add a second settings version'; end if;
   raise notice 'ok: config is versioned forward';
+
+  -- 13. PRD 6.3: the rest-day allowance lives with the versioned settings
+  select count(*) into n from settings_versions
+   where user_id = u and version = 1 and rest_days_per_week = 1;
+  if n <> 1 then raise exception 'FAIL: the rest-day allowance does not default to 1'; end if;
+  begin
+    insert into settings_versions(user_id, version, effective_from_day, rest_days_per_week)
+    values (u, 3, current_date + 2, 5);
+    raise exception 'FAIL: an allowance of 5 rest days a week was accepted';
+  exception when check_violation then raise notice 'ok: rest days a week stays within 0-2'; end;
+
+  -- 14. PRD 7.3: a title is cosmetic, and only an unlocked one can be equipped
+  begin
+    update users set equipped_title = 'RELENTLESS' where id = u;
+    raise exception 'FAIL: a locked title was equipped';
+  exception when sqlstate 'P0004' then raise notice 'ok: a locked title cannot be equipped'; end;
+  insert into achievement_unlocks(user_id, code, unlocked_day) values (u, 'RELENTLESS', current_date);
+  update users set equipped_title = 'RELENTLESS' where id = u;
+  update users set equipped_title = null where id = u;
+  raise notice 'ok: an unlocked title can be equipped and cleared';
 end $$;

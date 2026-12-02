@@ -83,6 +83,7 @@ export const PG_ERROR_TO_CODE: Record<string, Parameters<typeof problem>[0]> = {
   P0001: 'CONFLICT',        // append-only table
   P0002: 'DAY_FINALIZED',   // a write on a finalized day
   P0003: 'EMAIL_NOT_ALLOWED',
+  P0004: 'VALIDATION_FAILED', // a title whose achievement is not unlocked
 };
 
 export function translatePgError(e: unknown): never {

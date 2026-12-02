@@ -14,6 +14,8 @@ type Day = ColumnType<string, string, string>;
 export interface UsersTable {
   id: string;
   display_name: Generated<string>;
+  /** Cosmetic only, and a DB trigger refuses a title whose achievement is not unlocked. */
+  equipped_title: string | null;
   onboarded_at: Ts | null;
   created_at: GenTs;
 }
@@ -25,6 +27,7 @@ export interface SettingsVersionsTable {
   tz: Generated<string>;
   reset_time: Generated<string>;
   reminders: Generated<Json>;
+  rest_days_per_week: Generated<number>;
   created_at: GenTs;
 }
 

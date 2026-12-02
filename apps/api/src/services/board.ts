@@ -252,9 +252,9 @@ export async function buildBoard(
     weeklyReviewAvailable: disQuest === 'review',
     rest: {
       isRestDay: isRest,
-      remainingThisWeek: Math.max(0, 1 - restUsed),
+      remainingThisWeek: Math.max(0, cfg.restDaysPerWeek - restUsed),
       // A rest day can only be declared before the day's first log (PRD 6.3).
-      declarable: !finalized && !isRest && restUsed === 0 && !hasAnyLog,
+      declarable: !finalized && !isRest && restUsed < cfg.restDaysPerWeek && !hasAnyLog,
     },
     banners: buildBanners(dayType, snapshot, finalized),
     editableUntil: (row?.grace_ends_at ?? new Date(nowMs)).toISOString(),

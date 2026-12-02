@@ -36,7 +36,17 @@ export const DayType = z.enum(['trading', 'saturday', 'sunday', 'holiday', 'rest
 export const SessionStatus = z.enum(['disciplined', 'violation', 'unverified']);
 export const SessionOutcome = z.enum(['clean', 'abstention', 'minor', 'violation', 'unverified']);
 
-export const RuleId = z.enum(['R1', 'R2', 'R3a', 'R3b', 'R3c', 'R4', 'R5', 'R6', 'R7', 'R8', 'J']);
+/** The eleven rules PRD 5.3 ships with. The set is not closed: rules can be added. */
+export const DEFAULT_RULE_IDS = ['R1', 'R2', 'R3a', 'R3b', 'R3c', 'R4', 'R5', 'R6', 'R7', 'R8', 'J'] as const;
+/**
+ * A rule id. PRD 5.3 lets rules be added, edited or retired, so this cannot be a closed
+ * enum — it is a shape check. Which ids actually exist is the day's rule-set version, and
+ * the API refuses an answer naming a rule that set does not contain: that is what keeps a
+ * typo from reading as "rule followed", and it is a stronger check than an enum, because
+ * it is the set the Hunter actually answered.
+ */
+export const RuleId = z.string().trim().regex(/^[A-Z][A-Za-z0-9_]{0,11}$/,
+  'a rule id starts with a capital letter, e.g. R1, R3a or J');
 export type RuleId = z.infer<typeof RuleId>;
 export const Severity = z.enum(['major', 'minor']);
 export const RuleGroup = z.enum(['schedule', 'strategy', 'risk', 'behaviour', 'journal']);

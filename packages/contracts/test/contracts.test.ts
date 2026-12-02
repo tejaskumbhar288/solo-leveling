@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AptitudeLog, ApproveUpgrade, BASE_PATH, COMMANDS, CreateLog, GrammarLog, LocalDay, LOG_KINDS,
-  LogPayload, PROBLEM_STATUS, PROBLEM_TITLE, ProblemCode, PositiveCents, QUERIES, RuleId,
+  LogPayload, PROBLEM_STATUS, PROBLEM_TITLE, ProblemCode, PositiveCents, QUERIES, DEFAULT_RULE_IDS,
   SetMaxDailyLoss, SetSchedule, SetTiers, SettingsView, SignedCents, SubmitAssessmentReview,
   SubmitNoTrade, SubmitSessionReport, Timezone, TradeEntry, WallTime, buildPath, pathParams, problem,
 } from '../src/index';
@@ -113,12 +113,19 @@ describe('trading commands (PRD 5.2–5.4, D24, OD-3)', () => {
     bad(SubmitSessionReport, { trades: [], answers: {} });
   });
 
-  it('the rule answers only ever accept the 11 rule ids of PRD 5.3; an unknown id is rejected, not dropped', () => {
-    expect(RuleId.options).toEqual(['R1', 'R2', 'R3a', 'R3b', 'R3c', 'R4', 'R5', 'R6', 'R7', 'R8', 'J']);
+  it('PRD 5.3: the rule set is open, so a rule id is shape-checked and never stripped', () => {
+    expect([...DEFAULT_RULE_IDS]).toEqual(['R1', 'R2', 'R3a', 'R3b', 'R3c', 'R4', 'R5', 'R6', 'R7', 'R8', 'J']);
     const r = ok(SubmitSessionReport, { trades: [trade], answers: { R1: true, R3b: false, J: true } });
     expect(r.answers).toEqual({ R1: true, R3b: false, J: true });
+
+    // A rule added later must be answerable, or PRD 5.3's "rules can be added" is a lie.
+    expect(ok(SubmitSessionReport, { trades: [trade], answers: { NEWS_CHECK: true } }).answers)
+      .toEqual({ NEWS_CHECK: true });
+
     // Rejecting rather than stripping matters: a typo must never read as "rule followed".
-    bad(SubmitSessionReport, { trades: [trade], answers: { R9: false } });
+    bad(SubmitSessionReport, { trades: [trade], answers: { r1: false } });
+    bad(SubmitSessionReport, { trades: [trade], answers: { '': false } });
+    // Which ids exist on a given day is the day's rule set, checked by the API, not here.
   });
 
   it("PRD 5.4: a no-trade reason of 'other' must be written in one line", () => {

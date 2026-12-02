@@ -15,6 +15,8 @@ export interface ResolvedConfig {
   reminders: Record<string, string | null>;
   targets: unknown;
   rules: unknown[];
+  /** The floating rest-day allowance in force for the day (PRD 6.3). */
+  restDaysPerWeek: number;
 }
 
 /**
@@ -77,6 +79,7 @@ export async function resolveConfig(db: Db, userId: string, day: LocalDay): Prom
     reminders: (settings?.reminders as Record<string, string | null>) ?? {},
     targets: targets?.targets ?? {},
     rules: Array.isArray(rules?.rules) ? (rules.rules as unknown[]) : [],
+    restDaysPerWeek: settings?.rest_days_per_week ?? 1,
   };
 }
 

@@ -7,6 +7,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] pnpm monorepo, strict TypeScript base config
 - [x] Core Postgres migration: versioned config, days, raw inputs, append-only history, projections, RLS read-only policies
 - [x] DB integrity tests (real Postgres 16): append-only ledger, duplicate-credit block, FR-46 source check, no negative XP, ranks never drop, finalized day read-only
+- [x] DB integrity tests for the profile: the rest-day allowance stays within 0–2, and the database itself refuses a title whose achievement is not unlocked (20 checks overall)
 - [x] DB allowlist tests: a second account is impossible, case-insensitive match, no RLS policy on `allowed_emails`, `bootstrap_user` idempotent, Tier 1 = $20 with max daily loss Not set, 11 rules R1–J
 - [x] Supabase local config (`supabase/config.toml`: magic link, sign-ups off, Mumbai in prod), `seed.sql`, auth allowlist migration (`allowed_emails` + `auth.users` trigger + `bootstrap_user`), 15 DB integrity checks
 - [x] `packages/contracts`: Zod schemas for all 11 log kinds, every trading / scaling / settings / review command and every Stage 5 read model, the problem+json code table, and the endpoint registry the API router and the typed client are both built from — 30 tests
@@ -53,7 +54,10 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Mastery gates wired to real history (`gatestats.ts`) and into finalization, so an attribute rank can now actually be earned. It was stubbed to "no gate is open", which meant no rank could ever advance past E.
 - [x] `GET /attributes/:code`: all three locks with real progress, the trial state, a zero-filled 30-day AXP trend
 - [x] Dollar SL scaling (5.7, FR-40, FR-46, FR-47, D28): state and progression read models, assessment, deliberate review, approval into 24 h cooling-off then the next 03:00, cancel, lazy activation, step-down, and the max-daily-loss flow. A test asserts the whole path writes **no** ledger entry and **no** achievement.
-- [ ] Remaining commands and read models: reports, settings, notifications, export/import, `/internal/tick` job set
+- [x] Profile and settings (board 10, FR-02, FR-03): `GET /settings` and the nine writes. Every versioned change applies from the NEXT day and revises the not-yet-effective version instead of stacking rows a day never pinned; a test asserts today's board and today's `days` row are untouched. Tiers refuse a raise of the tier the Hunter is on (AC-30, SCALING_REQUIRED) and write nothing to the ledger (FR-46). Titles are cosmetic: the API and a DB trigger both refuse one whose achievement is not unlocked.
+  - The rule set is genuinely open now (PRD 5.3). `RuleId` was a closed enum of the eleven defaults, so "rules can be added, edited or retired" was unreachable — a new rule could be configured but never answered. It is a shape check, and the API refuses an answer naming a rule the DAY'S OWN rule-set version does not contain, which is a stronger guard than the enum: it is checked against the set the Hunter actually answered.
+  - The weekly rest-day allowance moved into the versioned settings (PRD 6.3); the board had 1 hard-coded.
+- [ ] Remaining commands and read models: reports, notifications, export/import, `/internal/tick` job set
 
 ## Phase P3 — daily loop screens
 - [x] Quest Board (boards 4 / 7a / 7b are one screen; the template comes from the day): tier criteria and progress counters from the server, pending XP with the multiplier shown for information, Arise / Return / dormant / non-trading / finalized banners, rest-day row

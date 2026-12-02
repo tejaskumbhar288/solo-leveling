@@ -18,6 +18,8 @@ export const SetGeneralSettings = z.object({
   tz: Timezone.optional(),
   resetTime: WallTime.optional(),
   reminders: Reminders.partial().optional(),
+  /** Carried here as well so the General panel can save in one request (PRD 6.3). */
+  restDaysPerWeek: z.int().min(0).max(2).optional(),
 });
 
 export const SetSchedule = z.object({
@@ -106,6 +108,8 @@ export type SetStrengthBaselines = z.infer<typeof SetStrengthBaselines>;
 export const SettingsView = z.object({
   displayName: z.string(),
   equippedTitle: z.object({ code: z.string(), name: z.string() }).nullable(),
+  /** Only titles already unlocked can be equipped, so the picker needs the list. */
+  availableTitles: z.array(z.object({ code: z.string(), name: z.string() })),
   general: z.object({ version: z.int(), effectiveFromDay: LocalDay, tz: Timezone, resetTime: WallTime, reminders: Reminders }),
   schedule: z.object({ version: z.int(), effectiveFromDay: LocalDay, weekdays: z.array(IsoWeekday), windowStart: WallTime, windowEnd: WallTime }),
   holidays: z.array(z.object({ day: LocalDay, note: z.string().nullable() })),

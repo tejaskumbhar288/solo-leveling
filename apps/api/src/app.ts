@@ -19,6 +19,10 @@ import {
 import { buildDashboard } from './services/dashboard';
 import { buildReview, resolveWeek, submitReview } from './services/review';
 import { buildAttribute } from './services/attribute';
+import {
+  approveUpgrade, buildProgression, buildScalingState, cancelUpgrade, confirmLimitRaise,
+  setMaxDailyLoss, startAssessment, stepDownTier, submitAssessmentReview,
+} from './services/scaling';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -288,6 +292,123 @@ export function createApp(cfg: AppConfig) {
     });
     const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
     return c.json(await buildDashboard(cfg.db, userId, snapshot, today, nowMs));
+  });
+
+  // ---- Dollar SL scaling (PRD 5.7). Nothing here writes to the ledger.
+  const scalingAfter = async (userId: string, nowMs: number) => {
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return buildScalingState(cfg.db, userId, snapshot, today, nowMs);
+  };
+
+  app.get('/scaling/state', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    return c.json(await scalingAfter(userId, nowMs));
+  });
+
+  app.get('/scaling/progression', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildProgression(cfg.db, userId, snapshot, today, nowMs));
+  });
+
+  app.post('/scaling/assessments', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.startAssessment.body, await c.req.json()) as { tierNo: number };
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    const r = await withIdempotency(cfg.db, userId, key, 'POST /scaling/assessments', async (trx) => {
+      const id = await startAssessment(trx, userId, body.tierNo, snapshot, today, nowMs);
+      return { id };
+    });
+    const state = await scalingAfter(userId, nowMs);
+    return c.json({ ...state, assessmentId: (r.body as { id: string }).id });
+  });
+
+  app.post('/scaling/assessments/:id/review', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.submitAssessmentReview.body, await c.req.json());
+    await withIdempotency(cfg.db, userId, key, 'POST /scaling/assessments/:id/review', async (trx) => {
+      await submitAssessmentReview(trx, userId, c.req.param('id'), body as never);
+      return { ok: true };
+    });
+    return c.json(await scalingAfter(userId, nowMs));
+  });
+
+  app.post('/scaling/approvals', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.approveUpgrade.body, await c.req.json()) as { tierNo: number };
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /scaling/approvals', async (trx) => {
+      await approveUpgrade(trx, userId, body.tierNo, snapshot, today, nowMs);
+      return { ok: true };
+    });
+    return c.json(await scalingAfter(userId, nowMs));
+  });
+
+  app.post('/scaling/approvals/:id/cancel', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const { today } = await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /scaling/approvals/:id/cancel', async (trx) => {
+      await cancelUpgrade(trx, userId, today, nowMs);
+      return { ok: true };
+    });
+    return c.json(await scalingAfter(userId, nowMs));
+  });
+
+  app.post('/scaling/step-down', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const { today } = await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /scaling/step-down', async (trx) => {
+      await stepDownTier(trx, userId, today, nowMs);
+      return { ok: true };
+    });
+    return c.json(await scalingAfter(userId, nowMs));
+  });
+
+  app.post('/scaling/not-now', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    requireIdempotencyKey(c.req.header('idempotency-key'));
+    // One notice per eligibility period, then nothing (scaling safety rule 5).
+    await cfg.db.updateTable('notifications').set({ seen_at: new Date(nowMs) })
+      .where('user_id', '=', userId).where('kind', '=', 'eligibility').where('seen_at', 'is', null)
+      .execute();
+    return c.json(await scalingAfter(userId, nowMs));
+  });
+
+  app.put('/limits/max-daily-loss', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.setMaxDailyLoss.body, await c.req.json()) as { cents: number; review?: unknown };
+    const { today } = await prepare(cfg.db, userId, nowMs);
+    const r = await withIdempotency(cfg.db, userId, key, 'PUT /limits/max-daily-loss', async (trx) =>
+      setMaxDailyLoss(trx, userId, body.cents, body.review, today, nowMs));
+    const state = await scalingAfter(userId, nowMs);
+    return c.json({ ...state, ...(r.body as object) });
+  });
+
+  app.post('/limits/max-daily-loss/confirm', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.confirmLimitRaise.body, await c.req.json()) as { requestId: string };
+    await withIdempotency(cfg.db, userId, key, 'POST /limits/max-daily-loss/confirm', async (trx) => {
+      await confirmLimitRaise(trx, userId, body.requestId, nowMs);
+      return { ok: true };
+    });
+    return c.json(await scalingAfter(userId, nowMs));
   });
 
   // ---- the Weekly Hunter Review (PRD 5.6)

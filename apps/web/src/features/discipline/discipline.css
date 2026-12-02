@@ -238,3 +238,26 @@
   letter-spacing: var(--ls-title);
 }
 .slr-yn-big--on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* ---------- incident effects list ---------- */
+.slr-dis__effects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.slr-dis__effects li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--gap);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.slr-dis__effects li > span:first-child {
+  font-family: var(--font-mono);
+  color: var(--text-bright);
+  text-align: center;
+}
+.slr-dis__effect--warn > span:first-child { color: var(--warn-text); }

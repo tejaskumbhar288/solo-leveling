@@ -59,7 +59,9 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 
 ## Phase P4 — trading discipline screens
 - [x] Trading Discipline dashboard (board 5), Session report (5a) and No-trade report (5b), all wired to the real API and driven in a browser end to end
-- [ ] Off-schedule incident screen (5c), Weekly Hunter Review (8), Attributes detail (3)
+- [x] Off-schedule incident screen (5c), with the full effect list: what resets, what does not, and that nothing paid is taken back
+- [x] 8 Playwright E2E for the Discipline tab (18 overall)
+- [ ] Weekly Hunter Review (8), Attributes detail (3)
 
 ## Phase P5–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)

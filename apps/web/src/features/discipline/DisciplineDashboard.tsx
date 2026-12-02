@@ -135,9 +135,15 @@ export function DisciplineDashboard() {
         )}
       </Panel>
 
-      {d.violationsByRule.length ? (
+      {/* Shown whenever there is anything to show. An off-schedule incident is a major
+          violation, so it must stay visible even in a week with no broken rule in a
+          session - which is exactly the week it is easiest to forget. */}
+      {d.violationsByRule.length || d.offScheduleIncidents || d.unverifiedSessions ? (
         <Panel>
           <PanelTitle right="all verified sessions">VIOLATIONS BY RULE</PanelTitle>
+          {d.violationsByRule.length === 0 ? (
+            <p className="slr-pending">No rule broken in a verified session.</p>
+          ) : null}
           {d.violationsByRule.map((r) => (
             <div key={r.id} className="slr-dis__rule">
               <span>{r.id}</span>
@@ -146,7 +152,8 @@ export function DisciplineDashboard() {
             </div>
           ))}
           <p className="slr-pending">
-            Orange = major · blue = minor · Off-schedule incidents: {d.offScheduleIncidents} (major) ·
+            {d.violationsByRule.length ? 'Orange = major · blue = minor · ' : ''}
+            Off-schedule incidents: {d.offScheduleIncidents} (major) ·
             Unverified sessions: {d.unverifiedSessions} (not violations)
           </p>
         </Panel>

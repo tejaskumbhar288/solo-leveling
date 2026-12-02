@@ -29,6 +29,8 @@ const SessionReport = lazy(() =>
   import('../features/discipline/SessionReport').then((m) => ({ default: m.SessionReport })));
 const NoTradeReport = lazy(() =>
   import('../features/discipline/NoTradeReport').then((m) => ({ default: m.NoTradeReport })));
+const IncidentReport = lazy(() =>
+  import('../features/discipline/IncidentReport').then((m) => ({ default: m.IncidentReport })));
 
 // ---------- Status tab ----------
 const statusRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: StatusScreen });
@@ -44,7 +46,7 @@ const logSheetRoute = r('/quests/log/$category', () => <Pending board="4a · Log
 const disciplineRoute = createRoute({ getParentRoute: () => rootRoute, path: '/discipline', component: DisciplineDashboard });
 const tradeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/discipline/session/$date/trade', component: SessionReport });
 const noTradeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/discipline/session/$date/no-trade', component: NoTradeReport });
-const incidentRoute = r('/discipline/incident', () => <Pending board="5c · Off-schedule trade incident" phase="P4" />);
+const incidentRoute = createRoute({ getParentRoute: () => rootRoute, path: '/discipline/incident', component: IncidentReport });
 const progressionRoute = r('/discipline/progression', () => <Pending board="6 · Trading progression & Dollar SL" phase="P5" />);
 const scalingRoute = r('/discipline/scaling/$step', () => <Pending board="6a · Scaling review & approval" phase="P5" />);
 

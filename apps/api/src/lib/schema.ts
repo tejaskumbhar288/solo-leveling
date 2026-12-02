@@ -4,6 +4,10 @@ import type { ColumnType, Generated } from 'kysely';
 
 type Json = unknown;
 type Ts = ColumnType<Date, Date | string, Date | string>;
+/** A timestamp the database defaults, so it is optional on insert but a Date on select.
+ *  Wrapping Ts in Generated<> loses the select type, which hides it behind the raw
+ *  ColumnType and makes `.toISOString()` fail to compile. */
+type GenTs = ColumnType<Date, Date | string | undefined, Date | string>;
 /** A local calendar day, 'YYYY-MM-DD'. Read as a string so no timezone can shift it. */
 type Day = ColumnType<string, string, string>;
 
@@ -11,7 +15,7 @@ export interface UsersTable {
   id: string;
   display_name: Generated<string>;
   onboarded_at: Ts | null;
-  created_at: Generated<Ts>;
+  created_at: GenTs;
 }
 
 export interface SettingsVersionsTable {
@@ -21,7 +25,7 @@ export interface SettingsVersionsTable {
   tz: Generated<string>;
   reset_time: Generated<string>;
   reminders: Generated<Json>;
-  created_at: Generated<Ts>;
+  created_at: GenTs;
 }
 
 export interface TradingScheduleVersionsTable {
@@ -31,17 +35,17 @@ export interface TradingScheduleVersionsTable {
   weekdays: Generated<number[]>;
   window_start: Generated<string>;
   window_end: Generated<string>;
-  created_at: Generated<Ts>;
+  created_at: GenTs;
 }
 
 export interface MarketHolidaysTable { user_id: string; day: Day; note: string | null }
 
 export interface QuestTargetVersionsTable {
-  user_id: string; version: number; effective_from_day: Day; targets: Json; created_at: Generated<Ts>;
+  user_id: string; version: number; effective_from_day: Day; targets: Json; created_at: GenTs;
 }
 
 export interface RuleSetVersionsTable {
-  user_id: string; version: number; effective_from_day: Day; rules: Json; created_at: Generated<Ts>;
+  user_id: string; version: number; effective_from_day: Day; rules: Json; created_at: GenTs;
 }
 
 export interface DollarSlTiersTable {
@@ -59,7 +63,7 @@ export interface RiskProfileVersionsTable {
   effective_at: Ts;
   source: string;
   source_id: string | null;
-  created_at: Generated<Ts>;
+  created_at: GenTs;
 }
 
 export interface LimitChangeRequestsTable {
@@ -84,12 +88,12 @@ export interface DaysTable {
 
 export interface ActivityLogsTable {
   id: string; user_id: string; day: Day; category: string; kind: string; data: Json;
-  occurred_at: Ts; client_updated_at: Ts; deleted_at: Ts | null; created_at: Generated<Ts>;
+  occurred_at: Ts; client_updated_at: Ts; deleted_at: Ts | null; created_at: GenTs;
 }
 
 export interface ActivityLogRevisionsTable {
   id: Generated<number>; log_id: string; user_id: string; before: Json;
-  command_id: string | null; changed_at: Generated<Ts>;
+  command_id: string | null; changed_at: GenTs;
 }
 
 export interface VocabWordsTable {
@@ -99,7 +103,7 @@ export interface VocabWordsTable {
 
 export interface StrengthBaselinesTable {
   user_id: string; pushups: number; plank_seconds: number; squats: number;
-  run_2km_seconds: number; recorded_at: Generated<Ts>;
+  run_2km_seconds: number; recorded_at: GenTs;
 }
 
 export interface TradingSessionsTable {
@@ -117,13 +121,13 @@ export interface TradeEntriesTable {
 
 export interface TradingIncidentsTable {
   id: Generated<string>; user_id: string; day: Day; occurred_at: Ts;
-  reported_at: Generated<Ts>; kind: string; rules_broken: Generated<string[]>; note: string | null;
+  reported_at: GenTs; kind: string; rules_broken: Generated<string[]>; note: string | null;
 }
 
 export interface RiskOverrunsTable {
   id: Generated<string>; user_id: string; session_id: string; day: Day;
   amount_over_cents: string; slippage_contributed: boolean; reason: string | null;
-  detected_at: Generated<Ts>; acknowledged_at: Ts | null;
+  detected_at: GenTs; acknowledged_at: Ts | null;
   review_completed_at: Ts | null; review_answers: Json | null;
 }
 
@@ -135,71 +139,71 @@ export interface WeeklyReviewsTable {
 
 export interface TrialAttemptsTable {
   id: Generated<string>; user_id: string; attribute: string; target_rank: string;
-  passed: boolean; details: Json | null; attempted_at: Generated<Ts>;
+  passed: boolean; details: Json | null; attempted_at: GenTs;
 }
 
 export interface LedgerEntriesTable {
   id: Generated<string>; user_id: string; currency: string; attribute: string | null;
   amount: number; day: Day; source_type: string; source_id: string | null;
   rule_ref: string; engine_version: string; meta: Json | null;
-  idempotency_key: string; created_at: Generated<Ts>;
+  idempotency_key: string; created_at: GenTs;
 }
 
 export interface TierChangesTable {
   id: Generated<string>; user_id: string; from_tier: number; to_tier: number; type: string;
   approved_at: Ts | null; cooling_ends_at: Ts | null; effective_at: Ts | null;
-  cause_incident_id: string | null; confirm_token_id: string | null; created_at: Generated<Ts>;
+  cause_incident_id: string | null; confirm_token_id: string | null; created_at: GenTs;
 }
 
 export interface ScalingAssessmentsTable {
   id: Generated<string>; user_id: string; tier_no: number; run_snapshot: Json; checks: Json;
-  review_answers: Json | null; result: string; created_at: Generated<Ts>;
+  review_answers: Json | null; result: string; created_at: GenTs;
 }
 
 export interface AchievementUnlocksTable {
   user_id: string; code: string; unlocked_day: Day;
-  ledger_entry_id: string | null; created_at: Generated<Ts>;
+  ledger_entry_id: string | null; created_at: GenTs;
 }
 
 export interface AchievementStatusEventsTable {
   id: Generated<number>; user_id: string; code: string; status: string;
-  at: Generated<Ts>; cause_id: string | null;
+  at: GenTs; cause_id: string | null;
 }
 
 export interface RankEventsTable {
   id: Generated<number>; user_id: string; attribute: string;
-  from_rank: string; to_rank: string; day: Day; at: Generated<Ts>;
+  from_rank: string; to_rank: string; day: Day; at: GenTs;
 }
 
 export interface WeeklyReviewAmendmentsTable {
-  id: Generated<number>; user_id: string; review_id: string; amended_at: Generated<Ts>;
+  id: Generated<number>; user_id: string; review_id: string; amended_at: GenTs;
   cause_incident_id: string | null; before: Json; after: Json;
 }
 
 export interface ReportSnapshotsTable {
   id: Generated<string>; user_id: string; kind: string; period: string; version: number;
-  data: Json; supersedes_id: string | null; created_at: Generated<Ts>;
+  data: Json; supersedes_id: string | null; created_at: GenTs;
 }
 
 export interface RecalcRunsTable {
   id: Generated<string>; user_id: string; trigger: string; from_day: Day;
-  diff: Json | null; started_at: Generated<Ts>; finished_at: Ts | null;
+  diff: Json | null; started_at: GenTs; finished_at: Ts | null;
 }
 
 export interface AuditLogTable {
   id: Generated<number>; user_id: string; actor: string; action: string;
   entity: string; entity_id: string | null; before: Json | null; after: Json | null;
-  command_id: string | null; at: Generated<Ts>;
+  command_id: string | null; at: GenTs;
 }
 
 export interface CommandLogTable {
   user_id: string; idempotency_key: string; endpoint: string;
-  response: Json; processed_at: Generated<Ts>;
+  response: Json; processed_at: GenTs;
 }
 
 export interface ProgressStateTable {
   user_id: string; snapshot: Json; last_finalized_day: Day | null;
-  engine_version: string; updated_at: Generated<Ts>;
+  engine_version: string; updated_at: GenTs;
 }
 
 export interface DayResultsTable {
@@ -208,19 +212,19 @@ export interface DayResultsTable {
 
 export interface NotificationsTable {
   id: Generated<string>; user_id: string; kind: string; payload: Json;
-  requires_ack: Generated<boolean>; created_at: Generated<Ts>; seen_at: Ts | null;
+  requires_ack: Generated<boolean>; created_at: GenTs; seen_at: Ts | null;
 }
 
 export interface PushSubscriptionsTable {
-  id: Generated<string>; user_id: string; endpoint: string; keys: Json; created_at: Generated<Ts>;
+  id: Generated<string>; user_id: string; endpoint: string; keys: Json; created_at: GenTs;
 }
 
 export interface JobRunsTable {
   job: string; key: string; user_id: string | null; status: string;
-  started_at: Generated<Ts>; finished_at: Ts | null; error: string | null;
+  started_at: GenTs; finished_at: Ts | null; error: string | null;
 }
 
-export interface AllowedEmailsTable { email: string; note: string | null; added_at: Generated<Ts> }
+export interface AllowedEmailsTable { email: string; note: string | null; added_at: GenTs }
 
 export interface Database {
   users: UsersTable;

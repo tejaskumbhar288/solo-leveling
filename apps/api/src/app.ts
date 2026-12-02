@@ -17,6 +17,7 @@ import {
   savePlan, submitNoTrade, submitReport,
 } from './services/session';
 import { buildDashboard } from './services/dashboard';
+import { buildReview, resolveWeek, submitReview } from './services/review';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -277,6 +278,31 @@ export function createApp(cfg: AppConfig) {
     });
     const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
     return c.json(await buildDashboard(cfg.db, userId, snapshot, today, nowMs));
+  });
+
+  // ---- the Weekly Hunter Review (PRD 5.6)
+  app.get('/weekly-reviews/:week', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const { today } = await prepare(cfg.db, userId, nowMs);
+    const raw = c.req.param('week') ?? '';
+    const week = raw === 'latest' ? resolveWeek('latest', today) : resolveWeek(parseDay(raw), today);
+    return c.json(await buildReview(cfg.db, userId, week));
+  });
+
+  app.post('/weekly-reviews/:week/submit', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const { today } = await prepare(cfg.db, userId, nowMs);
+    const raw = c.req.param('week') ?? '';
+    const week = raw === 'latest' ? resolveWeek('latest', today) : resolveWeek(parseDay(raw), today);
+    const body = parse(COMMANDS.submitWeeklyReview.body, await c.req.json());
+    await withIdempotency(cfg.db, userId, key, 'POST /weekly-reviews/:week/submit', async (trx) => {
+      await submitReview(trx, userId, week, body as never, nowMs);
+      return { week };
+    });
+    return c.json(await buildReview(cfg.db, userId, week));
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

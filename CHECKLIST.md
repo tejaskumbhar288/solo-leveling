@@ -38,7 +38,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Weekly review pattern detection (5.6, all six patterns, each evidence-gated), System Analysis (section 9, every rule with its documented minimum and "Insufficient data" below it), monthly callouts (D26 / AC-58)
 - [x] Late-incident recalculation (`recalculateFrom`): replays the status track, amends the weeks (original time kept), reconciles achievement validity, and emits D30 cancel / System revert. Plus the corrective recompute (A5), which credits a shortfall and only RECORDS an excess. A property test over 200 random histories asserts the reward track never moves.
 
-## Phase P2 — API (Hono on Supabase Edge Functions) — 96 tests passing
+## Phase P2 — API (Hono on Supabase Edge Functions) — 110 tests passing
 - [x] `apps/api`: Hono app, Kysely schema types, JWT verification + one-address allowlist checked on EVERY request, constant-time tick secret, problem+json error mapping (including the migration's own P0001/P0002/P0003)
 - [x] Idempotency middleware: `command_log` replay, the same key on a different endpoint refused, concurrent duplicate sends resolved
 - [x] Lazy finalization: `prepare()` opens today and yesterday then finalizes every overdue day in date order; verified a 10-day catch-up and that finalizing twice credits nothing twice
@@ -49,7 +49,8 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Trading sessions: `GET /trading/sessions/:date`, plan (refuses a Dollar SL raise with SCALING_REQUIRED, AC-30), check-in (refused outside the window), traded report, no-trade report, off-schedule incident, risk-overrun acknowledge and risk review. The session view carries the engine's own classification as a labelled preview, so screen and credit cannot disagree.
 - [x] D32 / D33 in full: an overrun is recorded once and is not a violation; the next session is blocked until the review; trading anyway is ACCEPTED and recorded as a risk-control bypass, because refusing the report would punish honesty
 - [x] `GET /discipline/dashboard` (PRD 5.8): adherence over verified sessions only, violations by rule, the risk panel, a three-week calendar, and the Discipline-vs-outcome matrix that appears only once P&L is logged
-- [ ] Remaining commands and read models: scaling, reviews, reports, settings, notifications, export/import, `/internal/tick` job set
+- [x] Weekly Hunter Review (5.6): `GET /weekly-reviews/:week` with items 1–5 computed from the week's facts, the four-week pattern window, last week's focus and the amendment list; `POST .../submit` which never moves `submitted_at`, so editing cannot pay twice
+- [ ] Remaining commands and read models: scaling, reports, settings, notifications, export/import, `/internal/tick` job set
 
 ## Phase P3 — daily loop screens
 - [x] Quest Board (boards 4 / 7a / 7b are one screen; the template comes from the day): tier criteria and progress counters from the server, pending XP with the multiplier shown for information, Arise / Return / dormant / non-trading / finalized banners, rest-day row
@@ -61,7 +62,8 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Trading Discipline dashboard (board 5), Session report (5a) and No-trade report (5b), all wired to the real API and driven in a browser end to end
 - [x] Off-schedule incident screen (5c), with the full effect list: what resets, what does not, and that nothing paid is taken back
 - [x] 8 Playwright E2E for the Discipline tab (18 overall)
-- [ ] Weekly Hunter Review (8), Attributes detail (3)
+- [x] Weekly Hunter Review screen (board 8), driven end to end against a real seeded trading week
+- [ ] Attributes detail (3)
 
 ## Phase P5–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)

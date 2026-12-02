@@ -1,0 +1,84 @@
+/* Board 8 · Weekly Hunter Review. From docs/ui/project/WeeklyReview.dc.html. */
+
+.slr-rev__h1 { font-size: 30px; }
+
+.slr-rev__tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-xs); }
+.slr-rev__tier {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--gap-sm) var(--gap);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-quiet);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+.slr-rev__tier--on { background: var(--fill-accent-20); border-color: rgba(77, 178, 255, 0.6); color: var(--text); }
+.slr-rev__tier--now { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.slr-rev__tier-help {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--fs-tiny);
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+.slr-rev__tier-help b { color: var(--text-bright); }
+
+.slr-rev__eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--fs-tiny);
+  letter-spacing: var(--ls-label);
+  color: var(--accent);
+}
+
+.slr-rev__auto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap);
+  padding: var(--gap) var(--gap-md);
+  background: var(--panel-2);
+  border-radius: var(--r);
+}
+.slr-rev__auto-label { font-size: var(--fs-body); }
+.slr-rev__auto-n { font-family: var(--font-mono); color: var(--text-muted); margin-right: var(--gap-sm); }
+.slr-rev__auto-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-body-lg);
+  color: var(--text-bright);
+  white-space: nowrap;
+}
+.slr-rev__auto-value--warn { color: var(--warn-text); }
+
+.slr-rev__pattern { display: flex; flex-direction: column; gap: 2px; }
+.slr-rev__pattern-title { font-size: var(--fs-body); font-weight: 600; }
+.slr-rev__pattern-detail { font-size: var(--fs-small); color: var(--text-muted); }
+
+.slr-rev__grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-sm); }
+.slr-rev__grade-btn {
+  min-height: var(--tap);
+  border-radius: var(--r);
+  border: 1px solid var(--line-quiet);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body-lg);
+}
+.slr-rev__grade-btn--on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.slr-rev__tag {
+  min-height: 36px;
+  padding: 0 var(--gap-md);
+  border-radius: var(--r-pill);
+  background: transparent;
+  border: 1px solid rgba(143, 163, 191, 0.4);
+  color: var(--text-soft);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-body);
+}
+.slr-rev__tag--on { background: var(--fill-accent-20); border-color: var(--accent); color: var(--text); }

@@ -31,6 +31,8 @@ const NoTradeReport = lazy(() =>
   import('../features/discipline/NoTradeReport').then((m) => ({ default: m.NoTradeReport })));
 const IncidentReport = lazy(() =>
   import('../features/discipline/IncidentReport').then((m) => ({ default: m.IncidentReport })));
+const WeeklyReview = lazy(() =>
+  import('../features/reviews/WeeklyReview').then((m) => ({ default: m.WeeklyReview })));
 
 // ---------- Status tab ----------
 const statusRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: StatusScreen });
@@ -52,7 +54,7 @@ const scalingRoute = r('/discipline/scaling/$step', () => <Pending board="6a · 
 
 // ---------- Reports tab ----------
 const reportsRoute = r('/reports', () => <Pending board="9 · Achievements & statistics" phase="P5" />);
-const weeklyReviewRoute = r('/reports/weekly-review/$week', () => <Pending board="8 · Weekly Hunter Review" phase="P4" />);
+const weeklyReviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports/weekly-review/$week', component: WeeklyReview });
 const analysisRoute = r('/reports/analysis', () => <Pending board="9b · System Analysis" phase="P6" />);
 const monthlyRoute = r('/reports/monthly/$month', () => <Pending board="Monthly report" phase="P6" />);
 

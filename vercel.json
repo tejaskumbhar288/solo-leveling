@@ -6,7 +6,6 @@
       "framework": "vite",
       "rewrites": [
         {
-          "comment": "An SPA needs its deep links to resolve: /quests is a route in the app, not a file on disk.",
           "source": "/(.*)",
           "destination": "/index.html"
         }
@@ -19,15 +18,20 @@
   },
   "rewrites": [
     {
-      "comment": "Most specific first. The API service receives the original path, and Hono's basePath is already /api/v1, so nothing needs stripping.",
       "source": "/api/(.*)",
-      "destination": { "service": "api" }
+      "destination": {
+        "service": "api"
+      }
     },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
   ],
   "crons": [
     {
-      "comment": "The job set: day finalization past the 03:00 reset, the monthly freeze, limit-raise confirmations and reminders. A day ALSO finalizes lazily whenever the app is opened, so this is the backstop rather than the only path — which is why once a day (the free plan's limit) is enough. 21:45 UTC = 03:15 IST, just past the reset.",
       "path": "/api/v1/internal/tick",
       "schedule": "45 21 * * *"
     }

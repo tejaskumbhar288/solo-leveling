@@ -47,6 +47,20 @@ gives the app a catch-all so deep links like `/quests` resolve.
 Leave **Root Directory** as `./`. Do not import either app as a standalone project:
 they ship as one deployment so the frontend and backend can never be out of step.
 
+What `vercel.json` is doing, since JSON cannot carry comments and Vercel's schema
+rejects a `comment` key:
+
+- **`rewrites` order matters.** `/api/(.*)` must come before the `/(.*)` catch-all,
+  and routing into a service is final — if the API returns 404, Vercel does not fall
+  through to the app.
+- **No path stripping.** A service receives the *original* request path, and Hono's
+  `basePath` is already `/api/v1`, so the two line up as they are.
+- **The app's own catch-all** (`/(.*)` → `/index.html`) is what makes deep links like
+  `/quests` resolve; without it they 404, because they are routes in the app rather
+  than files on disk.
+- **`crons`** runs the job set once a day at 21:45 UTC = 03:15 IST, just past the
+  reset.
+
 Then set these as Environment Variables:
 
 | Name | Value |

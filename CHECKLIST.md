@@ -121,7 +121,20 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [ ] Nightly backup (GitHub Actions to R2) and an end-to-end restore drill against a
   dumped and reloaded database. The API-level import is tested; the dump-and-reload
   drill is not, and the append-only triggers mean it cannot be done through the API.
-- [ ] Playwright E2E at 390×844, visual regression vs Stage 4, accessibility, Lighthouse
+- [x] Playwright E2E at 390x844 — 60 specs across the shell, quests, discipline,
+  profile, reports, System windows, history and offline sync
+- [x] Offline sync E2E in a real browser: a log written offline reaches the server
+  exactly once on reconnect and stays at once; two offline logs arrive as two under two
+  keys; a reload while offline does not lose the queued log; a command the server
+  refuses outright is tried once and never again
+- [x] Accessibility: axe (WCAG 2.1 A and AA) on Status, Quest Board, Achievements,
+  System Analysis and History, plus a 44 px tap-target check on each and a check that a
+  System window is an `alertdialog` that takes focus
+  - It found one real fault: a segmented-nav item rendered as a `<button>` had no
+    background, so it inherited the browser's grey and sat at 2.07:1 against its own
+    text. The links beside it passed, which is why nobody saw it by eye. Those items
+    were also 40 px, under the 44 px minimum.
+- [ ] Visual regression vs the Stage 4 renders, and a Lighthouse budget in CI
 
 ## Assumptions recorded during build
 - A1–A7: see Stage 5 document, section "Summary".

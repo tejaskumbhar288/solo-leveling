@@ -16,8 +16,15 @@
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
 }
+/* A segmented item can be a link or a button. A button without an explicit background
+   inherits the browser's grey, which left the inactive tab at 2.07:1 against its own
+   text — caught by the axe check, not by eye. */
 .slr-segnav__item {
-  min-height: 40px;
+  min-height: var(--tap);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;

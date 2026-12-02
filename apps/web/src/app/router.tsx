@@ -21,13 +21,17 @@ const r = <P extends string>(path: P, component: () => React.ReactNode) =>
 
 const StatusScreen = lazy(() =>
   import('../features/status/StatusScreen').then((m) => ({ default: m.StatusScreen })));
+const QuestBoard = lazy(() =>
+  import('../features/quests/QuestBoard').then((m) => ({ default: m.QuestBoard })));
 
 // ---------- Status tab ----------
 const statusRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: StatusScreen });
 const attributeRoute = r('/attributes/$code', () => <Pending board="3 · Attributes & ranks" phase="P4" />);
 
 // ---------- Quests tab ----------
-const questsRoute = r('/quests', () => <Pending board="4 · Daily quest board" phase="P3" />);
+// Boards 4, 7a and 7b are one screen: the template comes from the day.
+const questsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/quests', component: QuestBoard });
+// The log sheets open over the board, so they are not their own route.
 const logSheetRoute = r('/quests/log/$category', () => <Pending board="4a · Log sheets" phase="P3" />);
 
 // ---------- Discipline tab ----------

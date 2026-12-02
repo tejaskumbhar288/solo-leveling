@@ -130,7 +130,9 @@ describe('the outbox', () => {
     behaviour = () => new OfflineError();
     await enqueue('createLog', { body: log('00000000-0000-4000-8000-00000000000b') });
 
-    const removed = await pruneSent(86_400_000, Date.parse('2026-12-03T00:00:00Z'));
+    // The rows carry the REAL clock's createdAt, so the cutoff is taken relative to it.
+    // A fixed date here would pass on the day it was written and fail the next morning.
+    const removed = await pruneSent(86_400_000, Date.now() + 2 * 86_400_000);
     expect(removed).toBe(1);
     const left = await db.outbox.toArray();
     expect(left).toHaveLength(1);

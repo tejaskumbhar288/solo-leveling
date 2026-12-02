@@ -48,7 +48,13 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] `POST /logs`, `PATCH /logs/:id`, `DELETE /logs/:id` (soft), `POST /days/:date/rest` — contract-validated, idempotent, each returning the board so the screen needs no second request
 - [ ] Remaining commands and read models: session, scaling, reviews, reports, settings, notifications, export/import, `/internal/tick` job set
 
-## Phase P3–P7 (not started)
+## Phase P3 — daily loop screens
+- [x] Quest Board (boards 4 / 7a / 7b are one screen; the template comes from the day): tier criteria and progress counters from the server, pending XP with the multiplier shown for information, Arise / Return / dormant / non-trading / finalized banners, rest-day row
+- [x] Log sheets (board 4a) for STR, COM, INT and ANA: no tier buttons anywhere, a live "CALCULATED" line, and every save goes through the outbox
+- [x] Verified in a browser against the real API: logging a workout moves the board to STD and the pending XP to 25
+- [ ] History screen, day view
+
+## Phase P4–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)
 - [ ] Trading: plan, check-in, trade/no-trade reports, incidents, dashboard, Weekly Hunter Review
 - [ ] Scaling screens: progression, assessment, approval, cooling, probation, step-down

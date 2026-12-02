@@ -202,3 +202,38 @@ describe('integrity-check (NFR-07, AC-39)', () => {
       .where('user_id', '=', h.id).execute();
   });
 });
+
+describe('reaching the tick', () => {
+  // Vercel's scheduler sends a bare GET with a bearer token. Cloudflare and a manual
+  // curl send a POST with x-tick-secret. A scheduler that cannot reach this endpoint
+  // is a day that never finalizes, so both shapes are tested.
+  const app = () => createApp({
+    db, jwtSecret: JWT_SECRET, allowedEmail: ALLOWED_EMAIL, audience: 'authenticated',
+    tickSecret: 'the-tick-secret', now: () => Date.parse('2026-12-02T10:15:00Z'),
+  });
+
+  it('accepts a POST with x-tick-secret', async () => {
+    const res = await app().request('/api/v1/internal/tick', {
+      method: 'POST', headers: { 'x-tick-secret': 'the-tick-secret' },
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it('accepts a GET with a bearer token, which is all a scheduler sends', async () => {
+    const res = await app().request('/api/v1/internal/tick', {
+      headers: { authorization: 'Bearer the-tick-secret' },
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it('refuses a wrong secret, and refuses no secret', async () => {
+    const attempts: Record<string, string>[] = [
+      { 'x-tick-secret': 'wrong' },
+      { authorization: 'Bearer wrong' },
+      {},
+    ];
+    for (const headers of attempts) {
+      expect((await app().request('/api/v1/internal/tick', { headers })).status).toBe(401);
+    }
+  });
+});

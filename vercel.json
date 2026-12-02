@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm --filter @slr/web build",
+  "outputDirectory": "apps/web/dist",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "framework": null,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ],
+  "crons": [
+    {
+      "comment": "The job set: day finalization past the 03:00 reset, the monthly freeze, limit-raise confirmations and reminders. A day also finalizes lazily whenever the app is opened, so this is the backstop rather than the only path — which is why once a day (the free plan's limit) is enough. 21:45 UTC = 03:15 IST, just past the reset.",
+      "path": "/api/v1/internal/tick",
+      "schedule": "45 21 * * *"
+    }
+  ]
+}

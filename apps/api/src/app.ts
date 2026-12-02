@@ -79,8 +79,12 @@ export function createApp(cfg: AppConfig) {
 
   // ---- the job runner. Never reachable with a user token: it checks its own secret and
   // no user route accepts that header.
-  app.post('/internal/tick', async (c) => {
-    verifyTickSecret(c.req.header('x-tick-secret'), cfg.tickSecret);
+  // GET as well as POST, and `authorization: Bearer <secret>` as well as the header:
+  // Vercel's scheduler sends a bare GET with a bearer token and nothing else, and a
+  // scheduler that cannot reach this endpoint is a day that never finalizes.
+  app.on(['GET', 'POST'], '/internal/tick', async (c) => {
+    const bearer = c.req.header('authorization')?.replace(/^Bearer\s+/i, '').trim();
+    verifyTickSecret(c.req.header('x-tick-secret') ?? bearer, cfg.tickSecret);
     const result = await tick(cfg.db, now(), cfg.env ?? {});
     // 200 even when a job failed: the tick itself worked, and pg_cron retrying the
     // whole thing would not help. The failure is in `job_runs` and in the response.

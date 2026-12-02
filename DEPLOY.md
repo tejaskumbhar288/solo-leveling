@@ -1,120 +1,101 @@
-# Deploying
+# Getting it on your phone
 
-One-time setup. Until it is done, `deploy.yml` and `backup.yml` are no-ops rather than
-daily red crosses: each is gated on a repository **variable**, not a secret.
+Two accounts, both free, neither needs a card.
 
-Nothing here is committed. `.env.example` lists every name; this says where each goes.
+| | |
+|---|---|
+| **Neon** | the database — you already have a project |
+| **Vercel** | the app and the API, one deploy |
 
-**Stack:** Neon (Postgres) · Cloudflare Workers (API + the scheduler) · Cloudflare
-Pages (the app) · Cloudflare R2 (backups) · GitHub Actions (deploy, backup).
+That is the whole stack. (R2 and GitHub Actions below are for nightly backups — worth
+doing eventually, not needed to start.)
+
+---
 
 ## 1. Neon
 
-Create a project in **AWS Asia Pacific (Singapore)** — the closest region Neon offers
-to Bangalore; there is no Mumbai, and the region cannot be changed afterwards. Copy
-the **pooled** connection string.
+Copy the **pooled** connection string from your project. That is `DATABASE_URL`.
 
-Migrations are plain SQL applied with `psql`, the same files in the same order the
-test harness uses, so there is no second source of truth:
+## 2. Three secrets, generated on your machine
+
+```sh
+openssl rand -hex 32            # JWT_SECRET  — signs your session token
+openssl rand -hex 32            # TICK_SECRET — guards the scheduled job endpoint
+pnpm passphrase                 # suggests a passphrase; write it down
+pnpm passphrase '<that one>'    # prints AUTH_PASSPHRASE_HASH
+```
+
+The passphrase itself is never stored — only its hash. There is no recovery email,
+because there is no email: lose it and you set a new hash.
+
+## 3. Vercel
+
+Import the repository, then set these as Environment Variables:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | from Neon |
+| `JWT_SECRET` | from step 2 |
+| `TICK_SECRET` | from step 2 |
+| `CRON_SECRET` | **the same value as `TICK_SECRET`** — Vercel's scheduler sends this |
+| `AUTH_PASSPHRASE_HASH` | from step 2 |
+| `ALLOWED_EMAIL` | your address |
+| `VITE_API_BASE` | `https://<your-app>.vercel.app/api` |
+
+Deploy. `vercel.json` already tells it to build the web app, serve `/api/*` from the
+function, and run the job set once a day at 03:15 IST.
+
+Then open the URL on your phone and **Add to Home Screen**. That installs it as an
+app: full screen, its own icon, works offline.
+
+## 4. The migrations
+
+Once, from your machine:
 
 ```sh
 for f in db/migrations/*.sql; do psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -f "$f"; done
 ```
 
-The deploy workflow does exactly this, so you only need it by hand the first time (or
-not at all).
+After that `.github/workflows/deploy.yml` does it on every push, if you set the
+repository variable `DEPLOY_ENABLED=true` and the secret `DATABASE_URL`.
 
-## 2. Your two secrets
+Check it worked: `curl https://<your-app>.vercel.app/api/v1/health` → `{"ok":true,"db":true}`.
 
-```sh
-openssl rand -hex 32            # JWT_SECRET — signs your session token
-openssl rand -hex 32            # TICK_SECRET — guards /internal/tick
-pnpm passphrase                 # suggests a passphrase
-pnpm passphrase '<that one>'    # prints AUTH_PASSPHRASE_HASH
-```
+---
 
-The passphrase itself is never stored anywhere — only its PBKDF2 hash. Lose it and
-you set a new hash; there is no recovery email, because there is no email.
-
-## 3. Cloudflare Worker (the API)
-
-```sh
-cd apps/api
-pnpm exec wrangler deploy
-for s in DATABASE_URL JWT_SECRET AUTH_PASSPHRASE_HASH ALLOWED_EMAIL TICK_SECRET \
-         VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT; do
-  pnpm exec wrangler secret put "$s"
-done
-```
-
-`wrangler.toml` carries a Cron Trigger (`*/15 * * * *`) that runs the job set: day
-finalization past the 03:00 reset, the monthly freeze, limit-raise confirmations and
-reminders. This replaces pg_cron, which Neon's free plan cannot run — and a Cron
-Trigger is better anyway, since it calls `tick()` directly and the tick secret never
-travels over the network.
-
-Note the Worker's URL (`https://slr-api.<you>.workers.dev`). `VITE_API_BASE` is that
-plus `/api`.
-
-## 4. VAPID keys for Web Push
+## Optional: Web Push reminders
 
 ```sh
 pnpm vapid-keys
 ```
 
-The public key goes in two places (the Worker secret `VAPID_PUBLIC_KEY` and the
-build-time `VITE_VAPID_PUBLIC_KEY`); the private key only to `wrangler secret put`.
-Without all three, reminders are quietly off — every message still appears as a System
-window when you open the app.
+Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and
+`VITE_VAPID_PUBLIC_KEY` in Vercel. Without them reminders are simply off — every
+message still appears as a System window when you open the app. Turn push on per
+device from Profile → Notifications.
 
-## 5. Cloudflare Pages (the app)
+Note the free Vercel plan allows one cron a day, so reminders fire on that single run
+rather than at four separate times. If you want the 16:30 / 17:00 / 20:15 / 21:30
+nudges on time, that needs a scheduler that can run every 15 minutes.
 
-Create a Pages project named `solo-leveling-rpg`. `apps/web/public/_headers` ships
-with the build and sets the caching and security headers; nothing to configure.
+## Optional: nightly backups
 
-## 6. GitHub
-
-Repository **variables**:
-
-| Variable | Set to | Effect |
-|---|---|---|
-| `DEPLOY_ENABLED` | `true` | turns on deploy.yml |
-| `BACKUPS_ENABLED` | `true` | turns on the nightly backup |
-
-Repository **secrets**:
-
-| Secret | Used by |
-|---|---|
-| `DATABASE_URL` | deploy (migrations), backup (`pg_dump`) |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | deploy (Worker, Pages) |
-| `VITE_API_BASE`, `VITE_VAPID_PUBLIC_KEY` | deploy (build) — neither is secret |
-| `API_BASE`, `TICK_SECRET` | the manual tick workflow |
-| `BACKUP_AGE_PUBLIC_KEY` | backup (encryption) |
-| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | backup (upload) |
-
-The deploy runs migrations, then the Worker, then the app, and finishes by polling
-`/health` — which reads a table the migrations create and answers 503 if it cannot.
-
-## 7. Backup keys
+Neon's free plan has no automated backups, so this is the only copy you would have.
 
 ```sh
-age-keygen -o backup-key.txt      # keep this OFF the runner and out of this repo
+age-keygen -o backup-key.txt      # keep this file OFF GitHub
 ```
 
-`BACKUP_AGE_PUBLIC_KEY` is the `age1…` line. The workflow encrypts to the public half
-only, so it creates backups it cannot itself read.
+GitHub repository **variable** `BACKUPS_ENABLED=true`, and **secrets**
+`DATABASE_URL`, `BACKUP_AGE_PUBLIC_KEY` (the `age1…` line), `R2_ACCOUNT_ID`,
+`R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. The workflow encrypts to the
+public half only, so it creates backups it cannot itself read. Note R2 asks for a card
+on file even inside its free tier.
 
-## 8. The restore drill
-
-Not optional, and not yet run — it needs a real dump and the private key:
+Then prove it works, once, and once a quarter after that:
 
 ```sh
-aws s3 cp s3://<bucket>/daily/slr-<date>.pgcustom.age . \
-  --endpoint-url https://<account>.r2.cloudflarestorage.com
 scripts/restore-drill.sh slr-<date>.pgcustom.age backup-key.txt
 ```
 
-It decrypts, restores into a scratch database, and checks the copy is usable: every
-stored Hunter XP total still equals the sum of its ledger entries, no entry is
-negative, and the append-only trigger came back with it. Run it once now and once a
-quarter.
+Until that has been run, the backups are a hope rather than a backup.

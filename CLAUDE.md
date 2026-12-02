@@ -9,14 +9,20 @@ You are continuing an approved build. Do not re-plan or ask for approval of impl
 Export the PRD and the Stage 5 doc to `docs/` as Markdown and the canvas boards to `docs/ui/` at the start of the first session.
 
 ## Stack (approved)
-TypeScript everywhere · pnpm monorepo · React 19 + Vite PWA · TanStack Router/Query · Dexie outbox · Hono on **Cloudflare Workers** · **Neon** Postgres · Kysely · Zod · Vitest + fast-check + Playwright · Cloudflare Pages + R2.
+TypeScript everywhere · pnpm monorepo · React 19 + Vite PWA · TanStack Router/Query · Dexie outbox · Hono as a **Vercel** function · **Neon** Postgres · Kysely · Zod · Vitest + fast-check + Playwright. Two vendors, both free.
 
-**Moved off Supabase (Dec 2026).** Neon has no Mumbai region (Singapore is nearest),
-no `pg_net`, and no `pg_cron` on the free plan, so: the scheduler is a Cloudflare Cron
-Trigger in `apps/api/wrangler.toml`, and sign-in is one passphrase checked against a
-PBKDF2 hash with the API signing its own token — no auth vendor at either end. The
-migrations live in `db/`, are plain SQL, and run on any Postgres: `db/migrations/20261130000000_auth_shim.sql`
-supplies `auth.uid()` where the platform has not.
+**Moved off Supabase (Dec 2026)**, and keep it simple: this is one person's app, not a
+platform. Neon has no `pg_net` and no `pg_cron` on the free plan, so the scheduler is a
+Vercel cron hitting `/internal/tick` (which also accepts a bare GET with a bearer
+token, because that is all a scheduler sends). Sign-in is one passphrase checked
+against a PBKDF2 hash, with the API signing its own token — no auth vendor at either
+end. Migrations live in `db/`, are plain SQL, and run on any Postgres;
+`db/migrations/20261130000000_auth_shim.sql` supplies `auth.uid()` where the platform
+has not.
+
+**Cloudflare Workers was tried and rejected**: the free tier kills any request over
+10 ms of CPU and this API measures ~30 ms (`/status`), with PBKDF2 alone at 276 ms.
+Don't reach for it again without checking that number.
 
 ## Non-negotiable rules
 - Business rules live only in `packages/engine` (pure: no clock, no I/O). The API and web app call it; never re-implement a rule elsewhere.
@@ -25,7 +31,7 @@ supplies `auth.uid()` where the platform has not.
 - Integer arithmetic only; money in cents; round half up once.
 - Day = local date with 03:00 reset in the timezone pinned to that day. Pass `now` into the engine.
 - Every write command carries an `Idempotency-Key` (client UUID); `command_log` replays duplicates.
-- Never expose a server secret to the frontend. Only `VITE_API_BASE` and `VITE_VAPID_PUBLIC_KEY` reach the browser; `DATABASE_URL`, `JWT_SECRET`, `AUTH_PASSPHRASE_HASH` and `TICK_SECRET` are Worker secrets. CI refuses a `VITE_`-prefixed secret (`.env.example` lists them all).
+- Never expose a server secret to the frontend. Only `VITE_API_BASE` and `VITE_VAPID_PUBLIC_KEY` reach the browser; `DATABASE_URL`, `JWT_SECRET`, `AUTH_PASSPHRASE_HASH` and `TICK_SECRET` are server environment variables. CI refuses a `VITE_`-prefixed secret (`.env.example` lists them all).
 - Every new rule gets a test named after its AC / PRD section. Keep `CHECKLIST.md` current after each slice.
 
 ## Commands

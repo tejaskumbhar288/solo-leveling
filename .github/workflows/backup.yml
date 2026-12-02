@@ -1,7 +1,7 @@
 name: nightly backup
 
-# Stage 5 section 10. 02:00 IST, outside Supabase so a Supabase outage cannot take the
-# backups with it. The dump is encrypted with age BEFORE it leaves the runner, with a
+# Stage 5 section 10. 02:00 IST, and deliberately outside the database's own provider
+# so that losing the provider does not lose the backups with it. The dump is encrypted with age BEFORE it leaves the runner, with a
 # public key, so this workflow can create a backup it could never read back.
 on:
   schedule:

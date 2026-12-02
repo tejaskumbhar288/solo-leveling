@@ -315,18 +315,29 @@ project needs a manual restore from the dashboard.
   - RLS is kept but is no longer load-bearing. It guarded against Supabase's
     auto-generated REST API exposing tables to the browser's anon key; there is no
     such API now, and only this one process connects.
-- [x] **The scheduler moved out of the database.** A Cloudflare Cron Trigger in
-  `apps/api/wrangler.toml` calls `tick()` directly every 15 minutes, so the tick secret
-  never travels over the network. `.github/workflows/tick.yml` is kept as a manual
-  "run it now" button only — a GitHub *schedule* is disabled after 60 days of
-  repository inactivity, which is a silent way for day finalization to stop on an app
-  you use daily but do not commit to.
+- [x] **The scheduler moved out of the database.** A Vercel cron hits
+  `/internal/tick` once a day at 03:15 IST, just past the reset. Once a day is enough
+  because a day ALSO finalizes lazily whenever the app is opened — the cron is the
+  backstop, not the only path.
+  - A GitHub schedule was considered and rejected: it is disabled after 60 days of
+    repository inactivity, which is a silent way for finalization to stop on an app
+    you use every day but do not commit to.
+  - Cost of once a day: reminders fire on that single run rather than at 16:30, 17:00,
+    20:15 and 21:30. Named in DEPLOY.md rather than hidden.
   - Safe because every job claims its own `(job, key)` row before running, so a late,
     early or duplicated trigger cannot double-credit. Tested in `jobs.test.ts`.
-- [x] **The API runs on Cloudflare Workers.** `apps/api/worker/index.ts`; 336 KB
-  gzipped against a 3 MB limit. The driver is split three ways (`db.ts` shared,
-  `db-node.ts`, `db-edge.ts`) so importing one never drags the other's dependency into
-  the bundle — a Worker carrying node-postgres would not build.
+- [x] **The API is a Vercel function** (`api/index.ts`), and the app ships from the
+  same deploy. Two vendors in total, Neon and Vercel, both free.
+  - **Cloudflare Workers was built and then thrown away.** Its free tier kills any
+    request over 10 ms of CPU. Measured on this API: `/status` 33 ms, `/health`
+    10.8 ms, PBKDF2 verification 276 ms. Not a gap optimisation closes, and not worth
+    betting daily use on squeezing under a hard kill. The number is recorded in
+    CLAUDE.md so nobody reaches for Workers again without checking it.
+  - The driver split survives the change and still earns its place (`db.ts` shared,
+    `db-node.ts`, `db-edge.ts`): it is what let the host swap cost one import.
+  - `/internal/tick` now answers a bare GET with a bearer token as well as a POST with
+    `x-tick-secret`, because that is all a scheduler sends. A scheduler that cannot
+    reach that endpoint is a day that never finalizes, so both shapes are tested.
 - [x] `supabase/` is now `db/`. Keeping the name would have been actively misleading.
 - [x] Deploy, backup and the runbook rewritten for the new stack.
 
@@ -336,3 +347,15 @@ project needs a manual restore from the dashboard.
   region cannot be changed after the project is created. Largely masked by the offline
   outbox, since writes are optimistic — but it is a real regression and worth
   re-measuring on the phone.
+- **Reminders fire once a day, not four times**, on the free plan's single cron.
+- Nothing else. The stack went from five vendors to two, and the bundle from 174.8 KB
+  to 150.2 KB.
+
+### A note on how this went
+
+The move to Neon was asked for in one line and turned into a long detour through
+vendor choices — Supabase to Neon to Cloudflare to Vercel — while the app itself had
+been finished and green the whole time. The architecture was sound; the deployment
+story was over-built for one person on one phone. Worth remembering before the next
+"where should this run" question: this is a personal app, and two free accounts is
+the correct size of answer.

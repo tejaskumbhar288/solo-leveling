@@ -41,6 +41,12 @@ const WeeklyReview = lazy(() =>
   import('../features/reviews/WeeklyReview').then((m) => ({ default: m.WeeklyReview })));
 const ProfileScreen = lazy(() =>
   import('../features/profile/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const ReportsScreen = lazy(() =>
+  import('../features/reports/ReportsScreen').then((m) => ({ default: m.ReportsScreen })));
+const SystemAnalysis = lazy(() =>
+  import('../features/reports/SystemAnalysis').then((m) => ({ default: m.SystemAnalysis })));
+const MonthlyReport = lazy(() =>
+  import('../features/reports/MonthlyReport').then((m) => ({ default: m.MonthlyReport })));
 
 // ---------- Status tab ----------
 const statusRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: StatusScreen });
@@ -61,10 +67,10 @@ const progressionRoute = createRoute({ getParentRoute: () => rootRoute, path: '/
 const scalingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/discipline/scaling/$step', component: ScalingFlow });
 
 // ---------- Reports tab ----------
-const reportsRoute = r('/reports', () => <Pending board="9 · Achievements & statistics" phase="P5" />);
+const reportsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports', component: ReportsScreen });
 const weeklyReviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports/weekly-review/$week', component: WeeklyReview });
-const analysisRoute = r('/reports/analysis', () => <Pending board="9b · System Analysis" phase="P6" />);
-const monthlyRoute = r('/reports/monthly/$month', () => <Pending board="Monthly report" phase="P6" />);
+const analysisRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports/analysis', component: SystemAnalysis });
+const monthlyRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports/monthly/$month', component: MonthlyReport });
 
 // ---------- Profile tab ----------
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: '/profile', component: ProfileScreen });

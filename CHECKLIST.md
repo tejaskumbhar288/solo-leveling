@@ -72,7 +72,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 ## Phase P4 — trading discipline screens
 - [x] Trading Discipline dashboard (board 5), Session report (5a) and No-trade report (5b), all wired to the real API and driven in a browser end to end
 - [x] Off-schedule incident screen (5c), with the full effect list: what resets, what does not, and that nothing paid is taken back
-- [x] 8 Playwright E2E for the Discipline tab (26 overall)
+- [x] 8 Playwright E2E for the Discipline tab (34 overall)
 - [x] Weekly Hunter Review screen (board 8), driven end to end against a real seeded trading week
 - [x] Attributes detail (board 3): the rank ladder, all three locks with real progress, the trial, and a 30-day AXP trend
 
@@ -82,7 +82,9 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Profile & settings (board 10): identity and the cosmetic title picker, trading schedule, the five Dollar SL tiers with the current one read-only, the daily loss limit with its raise review, every quest-target threshold for all three day templates, the rest-day allowance, the Strength baselines, the rule set, reminders and market holidays — driven in a real browser against the real API through to a live cooling-off
   - `useSettingsCommand` is now constrained to commands that actually answer with a SettingsView. Pointing it at the max-daily-loss command (which answers with the scaling state) wrote the wrong shape into the settings cache and blanked the screen; the compiler refuses that now.
   - `.slr-input--num` moved to `ui/forms.css` — the fourth time a style written inside one feature rendered bare in another.
-- [ ] Achievements and statistics (9), System Analysis (9b), System windows (11)
+- [x] Achievements and statistics (board 9) and System Analysis (9b), plus the monthly report: the Discipline cards with their progress bars, the general grid, the HISTORICALLY INVALIDATED badge that keeps its date and its XP, the AXP balance, Standard completion, and every analysis finding with its sample, period and minimum. Driven in a browser against a month of real seeded history.
+  - The two monthly callouts carry their OWN notes now. Collapsing them into one meant the screen could print "Most neglected: STR 0%" and "Insufficient data" one line apart.
+- [ ] System windows and rest day (board 11), History screen and day view
 
 ## Phase P6–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)

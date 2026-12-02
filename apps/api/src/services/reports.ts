@@ -455,7 +455,8 @@ export async function buildMonthly(
         of: callouts.mostNeglected.opportunities,
       }
       : null,
-    insufficientDataNote: callouts.mostImprovedNote ?? callouts.mostNeglectedNote,
+    mostImprovedNote: callouts.mostImprovedNote,
+    mostNeglectedNote: callouts.mostNeglectedNote,
   };
 }
 

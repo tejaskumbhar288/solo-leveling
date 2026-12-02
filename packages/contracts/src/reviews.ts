@@ -207,7 +207,9 @@ export const MonthlyReportView = z.object({
   /** D26: callouts need the Standard completion rate over at least 8 opportunities. */
   mostImproved: z.object({ attribute: Attr, percentPoints: z.int() }).nullable(),
   mostNeglected: z.object({ attribute: Attr, percent: z.int(), of: z.int() }).nullable(),
-  insufficientDataNote: z.string().nullable(),
+  /** Each callout has its own note: one can be reportable while the other is not. */
+  mostImprovedNote: z.string().nullable(),
+  mostNeglectedNote: z.string().nullable(),
 });
 export type MonthlyReportView = z.infer<typeof MonthlyReportView>;
 

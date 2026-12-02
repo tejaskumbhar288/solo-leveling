@@ -246,7 +246,8 @@ describe('GET /reports/monthly/:month (D26, AC-58)', () => {
     const v = MonthlyReportView.parse(await (await h.call('GET', '/reports/monthly/2026-11')).json());
     expect(v.mostImproved).toBeNull();
     expect(v.mostNeglected).toBeNull();
-    expect(v.insufficientDataNote).not.toBeNull();
+    expect(v.mostImprovedNote).not.toBeNull();
+    expect(v.mostNeglectedNote).not.toBeNull();
   });
 
   it('names the most neglected once a month has 8 opportunities in every attribute', async () => {
@@ -267,6 +268,9 @@ describe('GET /reports/monthly/:month (D26, AC-58)', () => {
     }
     const v = MonthlyReportView.parse(await (await h.call('GET', '/reports/monthly/2026-11')).json());
     expect(v.mostNeglected).toEqual({ attribute: 'ANA', percent: 20, of: 10 });
+    // Most neglected is reportable while most improved is not, so only one note shows.
+    expect(v.mostNeglectedNote).toBeNull();
+    expect(v.mostImprovedNote).not.toBeNull();
     expect(v.standardCompletion.find((c) => c.attribute === 'ANA'))
       .toEqual({ attribute: 'ANA', standardOrBetter: 2, opportunities: 10 });
     expect(v.levelFrom).toBe(1);

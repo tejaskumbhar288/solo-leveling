@@ -48,6 +48,9 @@ export async function recalculateFrom(
 
   const before = await hunterXpTotal(db, userId);
   const { snapshot: current } = await loadSnapshot(db, userId);
+  const runRow = await db.insertInto('recalc_runs')
+    .values({ user_id: userId, trigger: 'late_incident', from_day: fromDay, started_at: new Date(nowMs) })
+    .returning('id').executeTakeFirstOrThrow();
 
   let snap: ProgressSnapshot = initialSnapshot();
   const replayed: LocalDay[] = [];
@@ -88,6 +91,14 @@ export async function recalculateFrom(
   }).execute();
 
   const after = await hunterXpTotal(db, userId);
+  await db.updateTable('recalc_runs')
+    .set({
+      finished_at: new Date(nowMs),
+      // What the replay changed, kept beside the run so a difference is explainable
+      // later without replaying it again.
+      diff: JSON.stringify({ days: replayed, statusChanges, addedHunterXp: after - before }) as never,
+    })
+    .where('id', '=', runRow.id).execute();
   return { days: replayed, statusChanges, addedHunterXp: after - before };
 }
 

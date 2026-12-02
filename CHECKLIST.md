@@ -64,7 +64,17 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Notifications and history: `GET /days/:date`, `GET /history`, `GET /notifications`,
   `POST /notifications/:id/seen` (first acknowledgement wins, so a second tap cannot move
   the time), `POST /push-subscriptions`
-- [ ] Remaining commands and read models: export/import, `/internal/tick` job set
+- [x] The `/internal/tick` job set (`apps/api/src/services/jobs.ts`) and the pg_cron
+  schedule: finalize-day, open-day, confirm-limit-raise (flips cooling → ready and
+  NEVER applies the raise), monthly-report (freezes on the 2nd, so the 1st stays
+  provisional), integrity-check (ledger sums = stored totals; it raises, it never
+  silently fixes). Every job idempotent on `(job, key)` in `job_runs`, with a test
+  that a second tick does nothing twice and that lazy catch-up gives the same answer.
+  - The cron migration carries NO secret: it reads `app.tick_url` and
+    `app.tick_secret`, which the operator sets once on the project.
+  - `reminders` is the one job in the Stage 5 table still unimplemented: it needs VAPID
+    keys and a push sender. The subscription endpoint exists.
+- [ ] Remaining commands and read models: export/import
 
 ## Phase P3 — daily loop screens
 - [x] Quest Board (boards 4 / 7a / 7b are one screen; the template comes from the day): tier criteria and progress counters from the server, pending XP with the multiplier shown for information, Arise / Return / dormant / non-trading / finalized banners, rest-day row

@@ -31,6 +31,7 @@ import {
   buildDay, buildHistory, buildNotifications, markSeen, subscribePush,
 } from './services/history';
 import { recalculateFrom } from './services/recalculate';
+import { tick } from './services/jobs';
 import {
   buildSettings, equipTitle, guardApprovedDollarSl, setGeneral, setHolidays, setQuestTargets,
   setRestPolicy, setRules, setSchedule, setStrengthBaselines,
@@ -75,14 +76,10 @@ export function createApp(cfg: AppConfig) {
   // no user route accepts that header.
   app.post('/internal/tick', async (c) => {
     verifyTickSecret(c.req.header('x-tick-secret'), cfg.tickSecret);
-    const nowMs = now();
-    const users = await cfg.db.selectFrom('users').select('id').execute();
-    const finalized: Record<string, string[]> = {};
-    for (const u of users) {
-      const r = await prepare(cfg.db, u.id, nowMs);
-      if (r.finalized.length) finalized[u.id] = r.finalized;
-    }
-    return c.json({ ok: true, at: new Date(nowMs).toISOString(), finalized });
+    const result = await tick(cfg.db, now());
+    // 200 even when a job failed: the tick itself worked, and pg_cron retrying the
+    // whole thing would not help. The failure is in `job_runs` and in the response.
+    return c.json({ ok: result.problems.length === 0, ...result });
   });
 
   // ---- everything below needs a verified token on the allowlist.

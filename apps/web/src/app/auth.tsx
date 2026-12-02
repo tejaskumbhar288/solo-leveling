@@ -6,6 +6,7 @@
 // client library in the bundle.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { setAuthTokenSource } from '../lib/api';
+import { BASE_PATH } from '@slr/contracts';
 import { env } from '../lib/env';
 
 const KEY = 'slr-session';
@@ -53,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     async signIn(passphrase) {
       try {
-        const res = await fetch(`${env.apiBase}/v1/session`, {
+        const res = await fetch(`${env.apiBase}${BASE_PATH}/session`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ passphrase }),

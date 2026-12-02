@@ -85,6 +85,20 @@ export function createApp(cfg: AppConfig) {
     return c.json({ ok: result.problems.length === 0, ...result });
   });
 
+  // Readiness, not liveness. A deploy gate that only proved the function had booted
+  // would pass while the migrations it depends on were missing, so this reads a table
+  // the migrations create. It returns no row and no count — whether a Hunter exists is
+  // not something an unauthenticated endpoint should say.
+  app.get('/health', async (c) => {
+    try {
+      await cfg.db.selectFrom('ledger_entries').select('id').limit(1).execute();
+      return c.json({ ok: true, db: true });
+    } catch {
+      // 503, not 200 with a flag: a deploy check should fail on the status code.
+      return c.json({ ok: false, db: false }, 503);
+    }
+  });
+
   // ---- everything below needs a verified token on the allowlist.
   app.use('*', async (c, next) => {
     const principal = await verifyBearer(c.req.header('authorization'), cfg);
@@ -654,8 +668,6 @@ export function createApp(cfg: AppConfig) {
       importAll(trx, userId, body));
     return c.json(r.body);
   });
-
-  app.get('/health', (c) => c.json({ ok: true }));
 
   return app;
 }

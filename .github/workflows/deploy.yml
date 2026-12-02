@@ -1,0 +1,100 @@
+name: deploy
+
+# Three things have to move together, in this order: the schema, then the API that
+# speaks to it, then the app that calls the API. Migrations first means the API is
+# never newer than its tables; the app last means a phone never calls an endpoint that
+# is not there yet.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: migrations, edge function, pages
+    runs-on: ubuntu-latest
+    # Until the operator has set the secrets this is a no-op rather than a red cross.
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check every secret is present before anything is changed
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          missing=
+          for n in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD \
+                   CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
+            [ -n "${!n:-}" ] || missing="$missing $n"
+          done
+          if [ -n "$missing" ]; then echo "::error::missing secret(s):$missing"; exit 1; fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Apply migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --linked --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+
+      - name: Deploy the API edge function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy api --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+
+      - name: Build the web app
+        env:
+          # Only VITE_ values are compiled in, and neither of these is a secret: the
+          # anon key is public and every table is behind RLS. The service-role key and
+          # the VAPID private key are set with `supabase secrets set`, never here.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
+        run: pnpm --filter @slr/web build
+        # The build runs scan-bundle.mjs, which decodes every JWT in the served files
+        # and refuses any role but "anon", plus any PEM key. A deploy cannot ship one.
+
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/dist --project-name=solo-leveling-rpg --branch=main
+
+      - name: Check the deployed API answers
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+        run: |
+          set -euo pipefail
+          # /health needs no auth and reads a table the migrations create, so a 200
+          # here means the function is up AND its schema is there. It answers 503, not
+          # 200 with a flag, so this check fails on the status code.
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /tmp/health -w '%{http_code}' "$URL/functions/v1/api/health" || true)
+            [ "$code" = "200" ] && { cat /tmp/health; echo; exit 0; }
+            echo "attempt $i: $code"
+            sleep 6
+          done
+          echo "::error::the deployed API did not answer 200 on /health"
+          cat /tmp/health || true
+          exit 1

@@ -109,12 +109,14 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
   notification feed, the overrun window closable only by its acknowledge button (D32),
   and the rest-day confirmation sheet
 
-## Phase P6–P7 (not started)
-- [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)
-- [ ] Trading: plan, check-in, trade/no-trade reports, incidents, dashboard, Weekly Hunter Review
-- [ ] Scaling screens: progression, assessment, approval, cooling, probation, step-down
-- [ ] Reports: weekly, monthly, System Analysis; achievements screen
-- [ ] Offline outbox (Dexie) + sync
+## Phase P6–P7
+These five were listed here before the screens existed; each is done and recorded in
+full under P5 above, so they are not written out twice.
+- [x] Log sheets, Quest Board, Status, History screens (Stage 4 boards)
+- [x] Trading: plan, check-in, trade/no-trade reports, incidents, dashboard, Weekly Hunter Review
+- [x] Scaling screens: progression, assessment, approval, cooling, probation, step-down
+- [x] Reports: weekly, monthly, System Analysis; achievements screen
+- [x] Offline outbox (Dexie) + sync
 - [x] Web Push reminders. VAPID (RFC 8292) and aes128gcm payload encryption (RFC 8291)
   written against WebCrypto, because the API runs on a Deno edge runtime and a push
   payload carries the Hunter's own reminders.
@@ -134,9 +136,22 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
     committed: `.env.example` lists `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
     `VAPID_SUBJECT` and the public `VITE_VAPID_PUBLIC_KEY`.
 - [x] Export / import (see P2)
-- [ ] Nightly backup (GitHub Actions to R2) and an end-to-end restore drill against a
-  dumped and reloaded database. The API-level import is tested; the dump-and-reload
-  drill is not, and the append-only triggers mean it cannot be done through the API.
+- [x] Nightly backup: `.github/workflows/backup.yml`, 02:00 IST, outside Supabase so a
+  Supabase outage cannot take the backups with it. `pg_dump --format=custom`, encrypted
+  with age to a PUBLIC key **before it leaves the runner**, so the workflow creates
+  backups it could never read back. 30 daily and 12 monthly copies. It refuses to
+  upload a dump under 4 KB, because a tiny file means the dump failed quietly and
+  uploading it would make the retention window believe the day was covered. Gated on a
+  `BACKUPS_ENABLED` variable so it is a no-op rather than a daily red cross until the
+  operator has the secrets.
+- [x] `scripts/restore-drill.sh`: decrypt, `pg_restore --exit-on-error` into a scratch
+  database, then check the restored copy is usable — the tables are there, every stored
+  Hunter XP total still equals the sum of its ledger entries (AC-39), no negative
+  entries, and the append-only trigger came back with it (the drill tries a ledger
+  delete and fails if it succeeds).
+  - **Not yet run.** It needs a real encrypted dump and the private age key, and
+    neither exists until the operator's Supabase project and key do. The script is
+    written and parses; the drill itself is outstanding.
 - [x] Playwright E2E at 390x844 — 60 specs across the shell, quests, discipline,
   profile, reports, System windows, history and offline sync
 - [x] Offline sync E2E in a real browser: a log written offline reaches the server
@@ -245,3 +260,31 @@ every finalized day from that day onwards:
   snapshot is only stored for the latest day. Correct, and a handful of queries per day;
   it will want a periodic checkpoint long before the history gets large.
 
+
+## Deployment
+
+- [x] `.github/workflows/deploy.yml`: migrations, then the edge function, then the web
+  app — in that order, so the API is never newer than its tables and the phone never
+  calls an endpoint that is not there yet. It checks every secret is present before it
+  changes anything, and finishes by polling `/health`.
+- [x] `/health` is a readiness check, not a liveness one. It reads a table the
+  migrations create and answers **503**, not a flag inside a 200, so the deploy gate
+  fails on the status code. It was behind the auth middleware when first written,
+  which would have made the gate return 401 forever; it now sits above it, and a test
+  asserts it needs no token and returns neither a row nor a count.
+- [x] `DEPLOY.md`: the one-time operator setup, naming where each secret goes and why.
+  Both workflows are gated on a repository variable (`DEPLOY_ENABLED`,
+  `BACKUPS_ENABLED`) so they are no-ops until that setup is done.
+
+### Still needed from the operator
+
+Nothing further can be built for these; they are accounts and personal data.
+
+1. A Supabase project in the Mumbai region, linked, with the function secrets set.
+2. Cloudflare and GitHub accounts, and a Pages project named `solo-leveling-rpg`.
+3. The sign-in email for `ALLOWED_EMAIL`.
+4. An age key pair for the backups (`age-keygen`), private half kept off the runner.
+5. The real Standards and Strength baselines, which the app asks for on first run.
+
+Once 1–4 exist: run `scripts/restore-drill.sh` against the first real backup. It is
+the only part of the backup path that cannot be proven without them.

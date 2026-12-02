@@ -1,5 +1,6 @@
 // The Hono app. Three layers (Stage 5 section 4): routes parse and validate, services load
 // inputs and call the engine, repositories run SQL. No rule is implemented here.
+import { sql } from 'kysely';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import {
@@ -7,7 +8,8 @@ import {
 } from '@slr/contracts';
 import { addDays } from '@slr/engine';
 import type { Db } from './lib/db';
-import { verifyBearer, verifyTickSecret, type AuthConfig, type Principal } from './lib/auth';
+import { SESSION_SECONDS, issueToken, verifyBearer, verifyTickSecret, type AuthConfig, type Principal } from './lib/auth';
+import { userIdFor, verifyPassphrase } from './lib/passphrase';
 import { ProblemError, fail, requireIdempotencyKey, translatePgError, withIdempotency } from './lib/idempotency';
 import { prepare } from './services/days';
 import { buildStatus } from './services/status';
@@ -83,6 +85,27 @@ export function createApp(cfg: AppConfig) {
     // 200 even when a job failed: the tick itself worked, and pg_cron retrying the
     // whole thing would not help. The failure is in `job_runs` and in the response.
     return c.json({ ok: result.problems.length === 0, ...result });
+  });
+
+  // ---- sign in. One Hunter, one passphrase, no email round-trip and no auth vendor.
+  app.post('/session', async (c) => {
+    const body = await c.req.json().catch(() => null) as { passphrase?: unknown } | null;
+    const passphrase = typeof body?.passphrase === 'string' ? body.passphrase : '';
+
+    // An unset hash refuses everyone. A deployment that forgot the secret must be
+    // locked, not open.
+    const ok = cfg.passphraseHash
+      ? await verifyPassphrase(passphrase, cfg.passphraseHash)
+      : false;
+    // Even a wrong passphrase pays the PBKDF2 cost above, so the answer takes the same
+    // time either way and nothing here can be timed.
+    if (!ok) return asResponse(problem('UNAUTHORIZED', 'that is not the passphrase'));
+
+    const userId = await userIdFor(cfg.allowedEmail);
+    // First sign-in on a fresh database creates the account and its defaults.
+    await sql`select bootstrap_user(${userId}::uuid)`.execute(cfg.db);
+    const token = await issueToken(cfg, userId, now());
+    return c.json({ token, expiresInSeconds: SESSION_SECONDS });
   });
 
   // Readiness, not liveness. A deploy gate that only proved the function had booted

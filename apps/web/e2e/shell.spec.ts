@@ -7,21 +7,49 @@ const FAKE_SESSION = {
 };
 
 test.describe('the shell at 390 x 844', () => {
-  test('a signed-out visitor sees the magic-link screen and nothing else', async ({ page }) => {
+  test('a signed-out visitor sees the passphrase screen and nothing else', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'ARISE' })).toBeVisible();
-    await expect(page.getByText('This System has one Hunter. Sign-ups are closed.')).toBeVisible();
+    await expect(page.getByLabel('Passphrase')).toBeVisible();
     // No tab bar before sign-in: there is nothing to navigate to yet.
     await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
+  test('a wrong passphrase says so once and clears the field', async ({ page }) => {
+    await page.route('**/v1/session', (r) => r.fulfill({
+      status: 401, json: { code: 'UNAUTHORIZED', detail: 'that is not the passphrase' },
+    }));
+    await page.goto('/');
+    await page.getByLabel('Passphrase').fill('wrong');
+    await page.getByRole('button', { name: 'ENTER' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('That is not the passphrase.');
+    // Cleared, so a second attempt starts from nothing rather than from a typo.
+    await expect(page.getByLabel('Passphrase')).toHaveValue('');
+    await expect(page.locator('nav[aria-label="Main"]')).toHaveCount(0);
+  });
+
+  test('the right passphrase stores the token and opens the app', async ({ page }) => {
+    await page.route('**/v1/session', (r) => r.fulfill({
+      json: { token: 'a-real-looking-token', expiresInSeconds: 365 * 24 * 3600 },
+    }));
+    await page.route('**/api/v1/status', (r) => r.fulfill({ status: 500, json: {} }));
+    await page.goto('/');
+    await page.getByLabel('Passphrase').fill('nimbus rampart kindle vellum fathom jasper');
+    await page.getByRole('button', { name: 'ENTER' }).click();
+
+    await expect(page.locator('nav[aria-label="Main"]')).toBeVisible();
+    const stored = await page.evaluate(() => localStorage.getItem('slr-session'));
+    expect(JSON.parse(stored ?? '{}').token).toBe('a-real-looking-token');
+  });
+
   test('the five approved tabs navigate and mark the current one', async ({ page }) => {
     await page.addInitScript((s) => {
-      localStorage.setItem('slr-auth', JSON.stringify({ ...s, expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+      localStorage.setItem('slr-session', JSON.stringify({ token: s.access_token, expiresAt: Date.now() + 365 * 24 * 3600_000 }));
     }, FAKE_SESSION);
 
     await page.goto('/');
@@ -41,7 +69,7 @@ test.describe('the shell at 390 x 844', () => {
 
   test('every tab target is at least 44 px tall (NFR-12)', async ({ page }) => {
     await page.addInitScript((s) => {
-      localStorage.setItem('slr-auth', JSON.stringify({ ...s, expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+      localStorage.setItem('slr-session', JSON.stringify({ token: s.access_token, expiresAt: Date.now() + 365 * 24 * 3600_000 }));
     }, FAKE_SESSION);
     await page.goto('/');
     for (const tab of await page.locator('nav[aria-label="Main"] a').all()) {
@@ -52,7 +80,7 @@ test.describe('the shell at 390 x 844', () => {
 
   test('the server being unreachable shows a calm notice, never a zero', async ({ page }) => {
     await page.addInitScript((s) => {
-      localStorage.setItem('slr-auth', JSON.stringify({ ...s, expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+      localStorage.setItem('slr-session', JSON.stringify({ token: s.access_token, expiresAt: Date.now() + 365 * 24 * 3600_000 }));
     }, FAKE_SESSION);
     await page.route('**/api/v1/**', (r) => r.abort());
 

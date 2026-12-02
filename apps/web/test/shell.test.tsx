@@ -76,7 +76,12 @@ describe('design tokens copied from the Stage 4 canvas', () => {
 
 describe('secrets never reach the browser', () => {
   it('a service-role key in the environment fails the app at start-up', () => {
-    expect(() => assertNoServerSecrets({ VITE_SUPABASE_URL: 'https://x.supabase.co' })).not.toThrow();
+    expect(() => assertNoServerSecrets({ VITE_API_BASE: 'https://api.example.com/api' })).not.toThrow();
+    // The guard grew with the stack: a database URL or the sign-in hash behind a
+    // VITE_ prefix would ship to every visitor just as surely as a service-role key.
+    for (const key of ['VITE_AUTH_PASSPHRASE_HASH', 'VITE_SUPABASE_JWT_SECRET', 'VITE_DATABASE_URL']) {
+      expect(() => assertNoServerSecrets({ [key]: 'leak' })).toThrow();
+    }
     expect(() => assertNoServerSecrets({ VITE_SUPABASE_SERVICE_ROLE_KEY: 'leak' }))
       .toThrow(/must never be exposed/);
     expect(() => assertNoServerSecrets({ VITE_TICK_SECRET: 'leak' })).toThrow();
@@ -85,7 +90,8 @@ describe('secrets never reach the browser', () => {
 
   it('the checked-in example env marks every server-only value as server-only', () => {
     const example = readFileSync(resolve(process.cwd(), '../../.env.example'), 'utf8');
-    const serverOnly = ['SUPABASE_SERVICE_ROLE_KEY', 'TICK_SECRET', 'VAPID_PRIVATE_KEY'];
+    const serverOnly = ['DATABASE_URL', 'JWT_SECRET', 'AUTH_PASSPHRASE_HASH', 'TICK_SECRET',
+      'VAPID_PRIVATE_KEY', 'R2_SECRET_ACCESS_KEY', 'BACKUP_AGE_PUBLIC_KEY'];
     for (const key of serverOnly) {
       expect(example).toContain(key);
       expect(example).not.toContain(`VITE_${key}`);

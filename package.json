@@ -5,6 +5,7 @@
   "scripts": {
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "vapid-keys": "node scripts/vapid-keys.mjs"
+    "vapid-keys": "node scripts/vapid-keys.mjs",
+    "passphrase": "node --disable-warning=ExperimentalWarning --experimental-transform-types scripts/passphrase.mjs"
   }
 }

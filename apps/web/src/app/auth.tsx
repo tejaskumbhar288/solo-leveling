@@ -1,73 +1,80 @@
-// Magic-link sign-in for one allowed address (Stage 5 section 11).
+// Sign-in for a System with one Hunter.
 //
-// Only Supabase AUTH is used, not the full supabase-js client: the API is a Hono app, and
-// realtime and storage are disabled in supabase/config.toml. Importing auth-js alone keeps
-// PostgREST, realtime and storage out of the bundle (about 45 KB gzipped).
-import { AuthClient, type Session } from '@supabase/auth-js';
+// No auth vendor. You type the passphrase, the API checks it and signs a token, and
+// the token lives in localStorage until it expires or you sign out. That is the whole
+// of it — which is why there is no refresh loop, no PKCE round-trip and no 45 KB of
+// client library in the bundle.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { setAuthTokenSource } from '../lib/api';
 import { env } from '../lib/env';
 
-// auth-js exports AuthClient as a value alias of GoTrueClient, so the instance type
-// has to be taken from it rather than used directly.
-type Auth = InstanceType<typeof AuthClient>;
+const KEY = 'slr-session';
 
-let client: Auth | null = null;
-export function auth(): Auth {
-  client ??= new AuthClient({
-    url: `${env.supabaseUrl}/auth/v1`,
-    headers: { apikey: env.supabaseAnonKey, Authorization: `Bearer ${env.supabaseAnonKey}` },
-    storageKey: 'slr-auth',
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    flowType: 'pkce',
-  });
-  return client;
+interface Stored { token: string; expiresAt: number }
+
+/** A token with a week left is treated as expired, so it is never renewed mid-log. */
+const RENEW_WITHIN_MS = 7 * 24 * 3600_000;
+
+function read(): Stored | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Partial<Stored>;
+    if (typeof s.token !== 'string' || typeof s.expiresAt !== 'number') return null;
+    return s.expiresAt - Date.now() > RENEW_WITHIN_MS ? s as Stored : null;
+  } catch {
+    return null;
+  }
 }
 
 interface AuthState {
-  session: Session | null;
+  session: Stored | null;
   loading: boolean;
-  signIn: (email: string) => Promise<{ sent: boolean; error: string | null }>;
-  signOut: () => Promise<void>;
+  signIn: (passphrase: string) => Promise<{ ok: boolean; error: string | null }>;
+  signOut: () => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Stored | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const a = auth();
-    // The API client asks for a fresh token per request; auth-js refreshes it in the background.
-    setAuthTokenSource(async () => {
-      const { data } = await a.getSession();
-      return data.session?.access_token ?? null;
-    });
-    void a.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-    const { data: sub } = a.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
+    // The API client asks for the token per request rather than being handed one, so
+    // signing out takes effect on the very next call.
+    setAuthTokenSource(async () => read()?.token ?? null);
+    setSession(read());
+    setLoading(false);
   }, []);
 
   const value = useMemo<AuthState>(() => ({
     session,
     loading,
-    async signIn(email) {
-      // Sign-ups are off and the address is on an allowlist, so an unknown address is refused
-      // by Supabase and again by the API. The message is the same either way, so nothing here
-      // reveals which address is the allowed one.
-      const { error } = await auth().signInWithOtp({
-        email,
-        options: { shouldCreateUser: false, emailRedirectTo: globalThis.location?.origin },
-      });
-      return { sent: !error, error: error?.message ?? null };
+    async signIn(passphrase) {
+      try {
+        const res = await fetch(`${env.apiBase}/v1/session`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ passphrase }),
+        });
+        if (!res.ok) {
+          // The API gives one answer for every wrong input, and so does this.
+          return { ok: false, error: 'That is not the passphrase.' };
+        }
+        const body = await res.json() as { token: string; expiresInSeconds: number };
+        const stored: Stored = { token: body.token, expiresAt: Date.now() + body.expiresInSeconds * 1000 };
+        localStorage.setItem(KEY, JSON.stringify(stored));
+        setSession(stored);
+        return { ok: true, error: null };
+      } catch {
+        return { ok: false, error: 'The System could not be reached.' };
+      }
     },
-    async signOut() { await auth().signOut(); },
+    signOut() {
+      localStorage.removeItem(KEY);
+      setSession(null);
+    },
   }), [session, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -40,7 +40,7 @@ const boardWith = (strTier: 0 | 1 | 2, baseXp: number) => ({
 test.describe('the Quest Board at 390 x 844', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript((s) => {
-      localStorage.setItem('slr-auth', JSON.stringify({ ...s, expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+      localStorage.setItem('slr-session', JSON.stringify({ token: s.access_token, expiresAt: Date.now() + 365 * 24 * 3600_000 }));
     }, SESSION);
     await page.route('**/api/v1/status', (r) => r.fulfill({ json: STATUS }));
   });

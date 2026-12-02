@@ -2,19 +2,42 @@
 //
 // user_id comes from the VERIFIED token only, never from the request body or a header, so
 // no request can act as another account even if one existed.
-import { jwtVerify, type JWTPayload } from 'jose';
+import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import { problem } from '@slr/contracts';
 import { HTTPException } from 'hono/http-exception';
 
 export interface Principal { userId: string; email: string }
 
 export interface AuthConfig {
-  /** Supabase signs project JWTs with this HS256 secret. */
+  /** The HS256 secret this API signs and verifies its own tokens with. */
   jwtSecret: string;
   /** The single address allowed to sign in. Compared case-insensitively. */
   allowedEmail: string;
-  /** Supabase sets aud = 'authenticated' for a signed-in user. */
+  /** Kept at 'authenticated' so tokens minted under Supabase Auth still verify. */
   audience?: string;
+  /**
+   * `pbkdf2$…` from `pnpm passphrase`. Absent means sign-in is off, which is the right
+   * default: a deployment that forgot to set it must refuse everyone, not everyone.
+   */
+  passphraseHash?: string;
+}
+
+/**
+ * A year. This is one person's phone, and the cost of a short token is being thrown
+ * out mid-log on a bad connection — the thing the whole offline design exists to
+ * avoid. Signing out, or changing the passphrase and the secret, ends it early.
+ */
+export const SESSION_SECONDS = 365 * 24 * 60 * 60;
+
+/** Mint a session token. The API is its own issuer now; there is no auth vendor. */
+export async function issueToken(cfg: AuthConfig, userId: string, nowMs: number): Promise<string> {
+  return new SignJWT({ email: cfg.allowedEmail })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(userId)
+    .setAudience(cfg.audience ?? 'authenticated')
+    .setIssuedAt(Math.floor(nowMs / 1000))
+    .setExpirationTime(Math.floor(nowMs / 1000) + SESSION_SECONDS)
+    .sign(new TextEncoder().encode(cfg.jwtSecret));
 }
 
 const fail = (code: Parameters<typeof problem>[0], detail?: string): never => {

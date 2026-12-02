@@ -103,7 +103,7 @@ function serverStub(page: Page) {
 
 async function signedIn(page: Page) {
   await page.addInitScript((s) => {
-    localStorage.setItem('slr-auth', JSON.stringify({ ...s, expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+    localStorage.setItem('slr-session', JSON.stringify({ token: s.access_token, expiresAt: Date.now() + 365 * 24 * 3600_000 }));
   }, SESSION);
 }
 

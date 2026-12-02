@@ -11,10 +11,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The build needs these at compile time; neither is a secret (the anon key is public
-  # and every table is behind RLS). Server-only secrets never appear in this file.
-  VITE_SUPABASE_URL: http://localhost:54321
-  VITE_SUPABASE_ANON_KEY: ci-anon-key
+  # The build needs this at compile time, and it is not a secret: it is just where the
+  # API lives. Server-only secrets never appear in this file.
+  VITE_API_BASE: http://localhost:8787/api
 
 jobs:
   checks:
@@ -194,7 +193,7 @@ jobs:
           # asserts on these exact strings; the built bundle is checked separately below.
           hits=$(git ls-files -z \
                  | grep -zvE '(^|/)(test|tests|e2e)/' \
-                 | xargs -0 grep -InE 'VITE_[A-Z_]*(SERVICE_ROLE|TICK_SECRET|VAPID_PRIVATE|R2_SECRET|BACKUP_AGE)' \
+                 | xargs -0 grep -InE 'VITE_[A-Z_]*(SERVICE_ROLE|TICK_SECRET|VAPID_PRIVATE|R2_SECRET|BACKUP_AGE|PASSPHRASE|JWT_SECRET|DATABASE_URL)' \
                  || true)
           if [ -n "$hits" ]; then
             echo "$hits"

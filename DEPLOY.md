@@ -39,7 +39,15 @@ because there is no email: lose it and you set a new hash.
 
 ## 3. Vercel
 
-Import the repository, then set these as Environment Variables:
+Import the repository. Vercel will detect **two** applications (`apps/api` as Hono,
+`apps/web` as Vite) and offer the **Services** preset — take it. `vercel.json`
+already declares both, routes `/api/*` to the API and everything else to the app, and
+gives the app a catch-all so deep links like `/quests` resolve.
+
+Leave **Root Directory** as `./`. Do not import either app as a standalone project:
+they ship as one deployment so the frontend and backend can never be out of step.
+
+Then set these as Environment Variables:
 
 | Name | Value |
 |---|---|

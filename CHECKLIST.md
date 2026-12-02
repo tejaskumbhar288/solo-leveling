@@ -120,13 +120,29 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - The achievement notification now carries the name, tier and condition, resolved on the
   server, so the phone does not ship the engine's 29-entry achievement table.
 
+### Recalculation after a late report (D29, D34) — now wired
+
+`apps/api/src/services/recalculate.ts`. Reporting an incident on a past day replays
+every finalized day from that day onwards:
+
+- The ledger is REPLAYED, not rewritten. Every draft carries a key unique per
+  (day, source), so an entry already paid conflicts and does nothing. A day whose
+  restated value is lower keeps what it was paid. Nothing is ever subtracted — there is
+  a test that asserts the Hunter XP total never falls and no entry is negative.
+- `day_results` is restated and `status_version` counts the amendments; the finalize
+  audit row keeps the outcome each version had.
+- Achievements go through the engine's `reconcileStatuses`. One whose criteria no longer
+  hold gets an appended `historically_invalidated` status event, keeping its unlock date
+  and its Hunter XP; the Achievements screen already shows it that way.
+- The replay raises no reward windows: it must not greet the Hunter a second time with
+  a level-up they already dismissed. Only an amendment notice is added.
+- It runs after the command's transaction, not inside it, because each restated day
+  needs a transaction of its own. A retry recomputes the same answer rather than a
+  second one.
+
 ### Left open, named rather than faked
 
-- **Recalculation after a late incident is not wired.** `reportIncident` records the
-  incident but nothing re-finalizes the affected day or calls the engine's
-  `reconcileStatuses`, so an achievement is never actually tagged
-  `historically_invalidated` in practice. The engine side exists and is tested; the
-  screens read and display the status already. What is missing is the server flow that
-  replays the affected days. `day_results.status_version` and the finalize audit row now
-  record the previous outcome, so that flow can land without a migration after the fact.
+- The replay rebuilds the snapshot by folding from the FIRST day each time, because a
+  snapshot is only stored for the latest day. Correct, and a handful of queries per day;
+  it will want a periodic checkpoint long before the history gets large.
 

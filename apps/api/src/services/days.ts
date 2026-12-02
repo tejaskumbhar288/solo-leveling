@@ -85,22 +85,7 @@ export async function catchUp(db: Db, userId: string, nowMs: number): Promise<Ca
     const cfg = await resolveConfig(db, userId, row.day);
     if (nowMs < finalizationInstant(row.day, cfg.day)) continue; // still inside its grace window
 
-    const risk = await riskProfileAt(db, userId, new Date(finalizationInstant(row.day, cfg.day)));
-    const inputs = await buildDayInputs(db, userId, row.day, cfg);
-
-    const out = finalizeDay({
-      day: row.day,
-      type: row.is_rest ? 'rest' : (row.day_type as DayType),
-      sundayIsRest: inputs.sundayIsRest,
-      logs: inputs.logs ?? emptyLogs(),
-      session: inputs.session,
-      approvedDollarSlCents: risk.approvedDollarSlCents,
-      maxDailyLossCents: risk.maxDailyLossCents,
-      gatesPassed: inputs.gatesPassed,
-      trialPassed: inputs.trialPassed,
-      prior: snap,
-    });
-
+    const out = await runDay(db, userId, row, snap);
     await writeFinalization(db, userId, row.day, out.ledger, out.next, out.dayResult, out.events);
     snap = out.next;
     finalized.push(row.day);
@@ -108,6 +93,52 @@ export async function catchUp(db: Db, userId: string, nowMs: number): Promise<Ca
   }
 
   return { finalized, snapshot: snap, events };
+}
+
+/**
+ * One day through the engine, reading the config and risk profile pinned to that day.
+ * `write: false` folds the day into the snapshot without touching a stored row, which
+ * is how a replay rebuilds the state as it stood before the day it has to restate.
+ */
+export async function finalizeOneDay(
+  db: Db,
+  userId: string,
+  row: { day: LocalDay; day_type: string; is_rest: boolean },
+  prior: ProgressSnapshot,
+  opts: { write: boolean },
+) {
+  const out = await runDay(db, userId, row, prior);
+  if (opts.write) {
+    await writeFinalization(db, userId, row.day, out.ledger, out.next, out.dayResult, out.events, {
+      // A replay must not greet the Hunter again with windows they already dismissed,
+      // and it runs over days that are finalized by definition.
+      notify: false, restate: true,
+    });
+  }
+  return out;
+}
+
+async function runDay(
+  db: Db,
+  userId: string,
+  row: { day: LocalDay; day_type: string; is_rest: boolean },
+  prior: ProgressSnapshot,
+) {
+  const cfg = await resolveConfig(db, userId, row.day);
+  const risk = await riskProfileAt(db, userId, new Date(finalizationInstant(row.day, cfg.day)));
+  const inputs = await buildDayInputs(db, userId, row.day, cfg);
+  return finalizeDay({
+    day: row.day,
+    type: row.is_rest ? 'rest' : (row.day_type as DayType),
+    sundayIsRest: inputs.sundayIsRest,
+    logs: inputs.logs ?? emptyLogs(),
+    session: inputs.session,
+    approvedDollarSlCents: risk.approvedDollarSlCents,
+    maxDailyLossCents: risk.maxDailyLossCents,
+    gatesPassed: inputs.gatesPassed,
+    trialPassed: inputs.trialPassed,
+    prior,
+  });
 }
 
 const describe = (code: string) => {
@@ -121,6 +152,7 @@ async function writeFinalization(
   db: Db, userId: string, day: LocalDay,
   ledger: LedgerDraft[], next: ProgressSnapshot,
   dayResult: { classification?: { outcome?: string } | null }, events: SystemEvent[],
+  opts: { notify?: boolean; restate?: boolean } = {},
 ): Promise<void> {
   await db.transaction().execute(async (trx) => {
     // Re-check inside the transaction: two concurrent requests must not both finalize.
@@ -129,7 +161,9 @@ async function writeFinalization(
       .where('user_id', '=', userId).where('day', '=', day)
       .forUpdate()
       .executeTakeFirst();
-    if (!still || still.status === 'finalized') return;
+    // A replay (`restate`) deliberately runs over a day that is already finalized; a
+    // normal finalization must not.
+    if (!still || (still.status === 'finalized' && opts.restate !== true)) return;
 
     for (const l of ledger) {
       await trx
@@ -161,6 +195,7 @@ async function writeFinalization(
           user_id: userId, code: e.code, status: 'valid',
         }).execute();
       }
+      if (opts.notify === false) continue;
       await trx.insertInto('notifications').values({
         user_id: userId, kind: e.kind,
         // The window shows the achievement by name and tier, which the event does not

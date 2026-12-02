@@ -30,6 +30,7 @@ import {
 import {
   buildDay, buildHistory, buildNotifications, markSeen, subscribePush,
 } from './services/history';
+import { recalculateFrom } from './services/recalculate';
 import {
   buildSettings, equipTitle, guardApprovedDollarSl, setGeneral, setHolidays, setQuestTargets,
   setRestPolicy, setRules, setSchedule, setStrengthBaselines,
@@ -272,6 +273,19 @@ export function createApp(cfg: AppConfig) {
       const id = await reportIncident(trx, userId, body as never);
       return { id };
     });
+    // D29/D34: the incident changes what already-finalized days mean, so the history
+    // from that day onwards is replayed. Nothing is subtracted; see recalculate.ts.
+    //
+    // It runs AFTER the command's transaction rather than inside it: each day it
+    // restates needs a transaction of its own, and the replay is a deterministic
+    // consequence of the stored incident, so a retry recomputes the same answer
+    // instead of a second one.
+    const incidentDay = (body as { day: string }).day;
+    await recalculateFrom(
+      cfg.db, userId, incidentDay,
+      `late report of ${(body as { kind: string }).kind} on ${incidentDay}`,
+      nowMs,
+    );
     const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
     const dash = await buildDashboard(cfg.db, userId, snapshot, today, nowMs);
     return c.json({ ...dash, incidentId: (r.body as { id: string }).id });

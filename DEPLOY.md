@@ -14,7 +14,16 @@ doing eventually, not needed to start.)
 
 ## 1. Neon
 
-Copy the **pooled** connection string from your project. That is `DATABASE_URL`.
+Copy the **pooled** connection string from your project, and change `sslmode=require`
+to `sslmode=verify-full`. That is `DATABASE_URL`.
+
+`require` encrypts the connection but does not check that the server on the other end
+is really Neon; `verify-full` checks the certificate too. node-postgres warns about
+this, and it is a one-word fix.
+
+Migrations go over the **direct** (unpooled) endpoint — the same host without
+`-pooler` — because the pooled one runs PgBouncer in transaction mode and schema
+changes belong on a session connection.
 
 ## 2. Three secrets, generated on your machine
 

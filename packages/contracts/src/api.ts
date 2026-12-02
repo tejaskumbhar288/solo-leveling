@@ -4,11 +4,12 @@ import { z } from 'zod';
 import { CreateLog, DeclareRest, UpdateLog } from './logs';
 import {
   AcknowledgeOverrun, CompleteRiskReview, DisciplineDashboard, ReportIncident,
-  SavePlan, SessionView, SubmitNoTrade, SubmitSessionReport, CheckIn,
+  ReportIncidentResult, SavePlan, SessionView, SubmitNoTrade, SubmitSessionReport, CheckIn,
 } from './trading';
 import {
   ApproveUpgrade, CancelUpgrade, ConfirmLimitRaise, NotNow, ProgressionView, ScalingState,
-  SetMaxDailyLoss, SetTiers, StartAssessment, StepDown, SubmitAssessmentReview,
+  SetMaxDailyLoss, SetMaxDailyLossResult, SetTiers, StartAssessment, StartAssessmentResult,
+  StepDown, SubmitAssessmentReview,
 } from './scaling';
 import {
   EquipTitle, SetGeneralSettings, SetHolidays, SetQuestTargets, SetRestPolicy, SetRules,
@@ -89,18 +90,18 @@ export const COMMANDS = {
   checkIn: cmd('POST', '/trading/sessions/:date/check-in', CheckIn, SessionView),
   submitReport: cmd('POST', '/trading/sessions/:date/report', SubmitSessionReport, SessionView),
   submitNoTrade: cmd('POST', '/trading/sessions/:date/no-trade', SubmitNoTrade, SessionView),
-  reportIncident: cmd('POST', '/trading/incidents', ReportIncident, DisciplineDashboard),
+  reportIncident: cmd('POST', '/trading/incidents', ReportIncident, ReportIncidentResult),
   acknowledgeOverrun: cmd('POST', '/trading/risk-overruns/:id/acknowledge', AcknowledgeOverrun, DisciplineDashboard),
   completeRiskReview: cmd('POST', '/trading/risk-reviews', CompleteRiskReview, DisciplineDashboard),
 
   // scaling and limits
-  startAssessment: cmd('POST', '/scaling/assessments', StartAssessment, ScalingState),
+  startAssessment: cmd('POST', '/scaling/assessments', StartAssessment, StartAssessmentResult),
   submitAssessmentReview: cmd('POST', '/scaling/assessments/:id/review', SubmitAssessmentReview, ScalingState),
   approveUpgrade: cmd('POST', '/scaling/approvals', ApproveUpgrade, ScalingState),
   cancelUpgrade: cmd('POST', '/scaling/approvals/:id/cancel', CancelUpgrade, ScalingState),
   stepDown: cmd('POST', '/scaling/step-down', StepDown, ScalingState),
   notNow: cmd('POST', '/scaling/not-now', NotNow, ScalingState),
-  setMaxDailyLoss: cmd('PUT', '/limits/max-daily-loss', SetMaxDailyLoss, ScalingState),
+  setMaxDailyLoss: cmd('PUT', '/limits/max-daily-loss', SetMaxDailyLoss, SetMaxDailyLossResult),
   confirmLimitRaise: cmd('POST', '/limits/max-daily-loss/confirm', ConfirmLimitRaise, ScalingState),
 
   // reviews and trials

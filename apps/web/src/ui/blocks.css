@@ -1,0 +1,64 @@
+/* Blocks used by more than one feature.
+ *
+ * These kept being written into whichever feature stylesheet needed them first, and then
+ * rendering unstyled on the second feature that used them. The rule is simple: the moment
+ * a block is used by two features, it lives here.
+ */
+
+/* ---------- segmented nav (Discipline tabs, Reports tabs) ---------- */
+.slr-segnav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--gap-xs);
+  padding: var(--gap-xs);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+}
+.slr-segnav__item {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body);
+  letter-spacing: 0.3px;
+  text-align: center;
+}
+.slr-segnav__item--on { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- stat tile (risk panel, progression, reports) ---------- */
+.slr-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.slr-tile {
+  background: var(--panel-2);
+  border-radius: var(--r);
+  padding: var(--gap-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.slr-tile__label { font-size: var(--fs-tiny); color: var(--text-muted); }
+.slr-tile__value { font-family: var(--font-mono); font-weight: 700; font-size: 20px; }
+.slr-tile__value--muted { color: var(--text-muted); }
+.slr-tile__note { font-size: var(--fs-tiny); color: var(--text-muted); }
+
+/* ---------- a labelled measure with its figure on the right ---------- */
+.slr-measure {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap);
+  font-size: var(--fs-body);
+}
+.slr-measure__value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  white-space: nowrap;
+}

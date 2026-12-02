@@ -240,3 +240,37 @@ describe('endpoint registry', () => {
     }
   });
 });
+
+describe('a command that creates something declares the id it returns', () => {
+  it("startAssessment returns the state AND the assessment's id", () => {
+    const shape = COMMANDS.startAssessment.returns.shape as Record<string, unknown>;
+    expect(shape.assessmentId).toBeTruthy();
+    expect(shape.currentTier).toBeTruthy();
+  });
+
+  it('reportIncident returns the dashboard AND the incident id', () => {
+    const shape = COMMANDS.reportIncident.returns.shape as Record<string, unknown>;
+    expect(shape.incidentId).toBeTruthy();
+    expect(shape.adherence).toBeTruthy();
+  });
+
+  it('setMaxDailyLoss says whether it applied or went into cooling-off', () => {
+    const shape = COMMANDS.setMaxDailyLoss.returns.shape as Record<string, unknown>;
+    expect(shape.immediate).toBeTruthy();
+    expect(shape.requestId).toBeTruthy();
+  });
+
+  it('an undeclared field is STRIPPED, which is why the above matter', () => {
+    const parsed = COMMANDS.startAssessment.returns.safeParse({
+      currentTier: 1, approvedDollarSlCents: 2000, maxDailyLossCents: null,
+      disciplineRank: 'C', phase: 'stable',
+      eligibility: { tierNo: 2, eligible: true, run: 30, requiredRun: 30, runStartedOn: null, failed: [], reentry: null },
+      pending: null, probation: null, noticeShown: false, preview: null, tiers: [],
+      assessmentId: '00000000-0000-4000-8000-000000000001',
+      somethingUndeclared: 'gone',
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data).not.toHaveProperty('somethingUndeclared');
+    expect(parsed.data).toHaveProperty('assessmentId');
+  });
+});

@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import './primitives.css';
 import './forms.css';
+import './blocks.css';
 
 type Div = { children?: ReactNode; className?: string; style?: CSSProperties };
 

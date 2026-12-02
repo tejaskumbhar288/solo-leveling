@@ -68,7 +68,12 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Weekly Hunter Review screen (board 8), driven end to end against a real seeded trading week
 - [x] Attributes detail (board 3): the rank ladder, all three locks with real progress, the trial, and a 30-day AXP trend
 
-## Phase P5–P7 (not started)
+## Phase P5 — scaling and progression screens
+- [x] Trading progression (board 6) and the scaling flow (6a: assessment, deliberate review, approval, cooling-off, probation, step-down, not now) — driven end to end in a browser through to cooling-off
+- [x] Shared UI blocks moved to `ui/blocks.css` (segmented nav, stat tile, measure row) after the third time a block styled in one feature rendered bare in another
+- [ ] Profile & settings (board 10), Achievements and statistics (9), System Analysis (9b), System windows (11)
+
+## Phase P6–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)
 - [ ] Trading: plan, check-in, trade/no-trade reports, incidents, dashboard, Weekly Hunter Review
 - [ ] Scaling screens: progression, assessment, approval, cooling, probation, step-down

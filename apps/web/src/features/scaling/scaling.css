@@ -1,0 +1,64 @@
+/* Boards 6 and 6a. From docs/ui/project/TradingProgression.dc.html and
+   ScalingApproval.dc.html. */
+
+.slr-scale__amounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+
+.slr-scale__run { display: flex; flex-direction: column; gap: var(--gap-xs); }
+
+.slr-scale__failed {
+  margin: 0;
+  padding-left: var(--gap-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.slr-scale__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  font-size: var(--fs-body);
+  color: var(--text-soft);
+}
+.slr-scale__preview b { color: var(--text); }
+
+.slr-scale__rung {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  grid-template-areas: 'rank stage' '. meaning';
+  gap: 2px var(--gap-md);
+  padding: var(--gap) 0;
+  border-bottom: 1px solid rgba(143, 163, 191, 0.15);
+  opacity: 0.55;
+}
+.slr-scale__rung--reached { opacity: 1; }
+.slr-scale__rung-rank {
+  grid-area: rank;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-title-sm);
+  color: var(--text-bright);
+}
+.slr-scale__rung-stage { grid-area: stage; font-size: var(--fs-body); font-weight: 600; }
+.slr-scale__rung-meaning { grid-area: meaning; font-size: var(--fs-small); color: var(--text-muted); }
+
+.slr-scale__event { display: flex; flex-direction: column; gap: 2px; padding: var(--gap-sm) 0; }
+.slr-scale__event-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap);
+  font-size: var(--fs-body);
+}
+
+.slr-scale__confirm {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: var(--gap-md);
+  align-items: start;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+.slr-scale__confirm input { width: 24px; height: 24px; accent-color: var(--accent); }

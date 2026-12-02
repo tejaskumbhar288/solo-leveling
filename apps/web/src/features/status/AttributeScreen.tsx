@@ -97,9 +97,9 @@ export function AttributeScreen() {
             </PanelTitle>
 
             <div className="slr-attr__lock">
-              <div className="slr-attr__lock-head">
+              <div className="slr-measure">
                 <span>Lock 1 · AXP</span>
-                <span className="slr-attr__lock-n">
+                <span className="slr-measure__value">
                   {a.locks.axp.current.toLocaleString('en-GB')} / {a.locks.axp.required.toLocaleString('en-GB')}
                 </span>
               </div>
@@ -107,9 +107,9 @@ export function AttributeScreen() {
             </div>
 
             <div className="slr-attr__lock">
-              <div className="slr-attr__lock-head">
+              <div className="slr-measure">
                 <span>Lock 2 · Mastery gates</span>
-                <span className="slr-attr__lock-n">{gatesMet} / {a.locks.gates.length}</span>
+                <span className="slr-measure__value">{gatesMet} / {a.locks.gates.length}</span>
               </div>
               {a.locks.gates.map((g) => (
                 <div key={g.id} className="slr-attr__gate">
@@ -122,9 +122,9 @@ export function AttributeScreen() {
             </div>
 
             <div className="slr-attr__lock">
-              <div className="slr-attr__lock-head">
+              <div className="slr-measure">
                 <span>Lock 3 · Reassessment Trial</span>
-                <span className="slr-attr__lock-n">
+                <span className="slr-measure__value">
                   {a.locks.trial ? (a.locks.trial.passed ? 'passed ✓' : 'not taken') : 'none for D-Rank'}
                 </span>
               </div>

@@ -156,3 +156,18 @@ export type CancelUpgrade = z.infer<typeof CancelUpgrade>;
 export type StepDown = z.infer<typeof StepDown>;
 export type NotNow = z.infer<typeof NotNow>;
 export type ConfirmLimitRaise = z.infer<typeof ConfirmLimitRaise>;
+
+/**
+ * Three endpoints answer with a read model PLUS the id of what they just created. The
+ * client validates every response against its contract and STRIPS anything undeclared,
+ * so a field the screen needs has to be declared here or it silently disappears.
+ */
+export const StartAssessmentResult = ScalingState.extend({ assessmentId: Uuid });
+export type StartAssessmentResult = z.infer<typeof StartAssessmentResult>;
+
+export const SetMaxDailyLossResult = ScalingState.extend({
+  /** False when the raise went into its 24-hour cooling-off instead of applying. */
+  immediate: z.boolean(),
+  requestId: Uuid.optional(),
+});
+export type SetMaxDailyLossResult = z.infer<typeof SetMaxDailyLossResult>;

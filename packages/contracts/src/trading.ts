@@ -178,3 +178,7 @@ export type DisciplineDashboard = z.infer<typeof DisciplineDashboard>;
 export type CheckIn = z.infer<typeof CheckIn>;
 export type AcknowledgeOverrun = z.infer<typeof AcknowledgeOverrun>;
 export type RuleDefView = z.infer<typeof RuleDefView>;
+
+/** POST /trading/incidents answers with the dashboard plus the new incident's id. */
+export const ReportIncidentResult = DisciplineDashboard.extend({ incidentId: Uuid });
+export type ReportIncidentResult = z.infer<typeof ReportIncidentResult>;

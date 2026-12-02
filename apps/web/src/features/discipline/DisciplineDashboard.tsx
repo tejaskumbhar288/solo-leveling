@@ -45,10 +45,10 @@ export function DisciplineDashboard() {
     <Screen label="Discipline">
       <Eyebrow>[ SYSTEM ] DISCIPLINE · PRIMARY</Eyebrow>
 
-      <nav className="slr-dis__tabs" aria-label="Discipline views">
-        <span className="slr-dis__tab slr-dis__tab--on" aria-current="page">DASHBOARD</span>
-        <Link to="/discipline/progression" className="slr-dis__tab">PROGRESSION</Link>
-        <Link to="/reports/weekly-review/$week" params={{ week: 'latest' }} className="slr-dis__tab">REVIEW</Link>
+      <nav className="slr-segnav" aria-label="Discipline views">
+        <span className="slr-segnav__item slr-segnav__item--on" aria-current="page">DASHBOARD</span>
+        <Link to="/discipline/progression" className="slr-segnav__item">PROGRESSION</Link>
+        <Link to="/reports/weekly-review/$week" params={{ week: 'latest' }} className="slr-segnav__item">REVIEW</Link>
       </nav>
 
       <Panel tone="primary">
@@ -161,18 +161,18 @@ export function DisciplineDashboard() {
 
       <Panel>
         <PanelTitle>RISK</PanelTitle>
-        <div className="slr-dis__risk">
-          <div className="slr-dis__tile">
-            <span className="slr-dis__tile-label">Maximum approved Dollar SL</span>
-            <span className="slr-dis__tile-value">{dollars(d.risk.approvedDollarSlCents)}</span>
-            <span className="slr-dis__tile-note">Lower amounts are allowed.</span>
+        <div className="slr-tiles">
+          <div className="slr-tile">
+            <span className="slr-tile__label">Maximum approved Dollar SL</span>
+            <span className="slr-tile__value">{dollars(d.risk.approvedDollarSlCents)}</span>
+            <span className="slr-tile__note">Lower amounts are allowed.</span>
           </div>
-          <div className="slr-dis__tile">
-            <span className="slr-dis__tile-label">Max daily loss</span>
-            <span className={`slr-dis__tile-value${d.risk.maxDailyLossCents == null ? ' slr-dis__tile-value--muted' : ''}`}>
+          <div className="slr-tile">
+            <span className="slr-tile__label">Max daily loss</span>
+            <span className={`slr-tile__value${d.risk.maxDailyLossCents == null ? ' slr-tile__value--muted' : ''}`}>
               {d.risk.maxDailyLossCents == null ? 'Not set' : dollars(d.risk.maxDailyLossCents)}
             </span>
-            <span className="slr-dis__tile-note">
+            <span className="slr-tile__note">
               {d.risk.maxDailyLossCents == null ? 'locks scaling only' : 'R3c is active'}
             </span>
           </div>

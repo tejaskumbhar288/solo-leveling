@@ -1,29 +1,6 @@
 /* Boards 5, 5a, 5b. Layout and sizes from docs/ui/project/TradingDashboard.dc.html,
    TradeLog.dc.html and NoTradeLog.dc.html. */
 
-.slr-dis__tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap-xs);
-  padding: var(--gap-xs);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--r-panel);
-}
-.slr-dis__tab {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r);
-  color: var(--text-muted);
-  text-decoration: none;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-body);
-}
-.slr-dis__tab--on { background: var(--accent); color: var(--on-accent); }
-
 .slr-dis__rank { display: flex; align-items: center; gap: var(--gap-xl); }
 .slr-dis__rank-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); flex: 1; }
 
@@ -62,21 +39,6 @@
 .slr-dis__rule-n { font-family: var(--font-mono); text-align: right; }
 
 /* ---------- risk ---------- */
-.slr-dis__risk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-.slr-dis__tile {
-  background: var(--panel-2);
-  border-radius: var(--r);
-  padding: var(--gap-md);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.slr-dis__tile-label { font-size: var(--fs-tiny); color: var(--text-muted); }
-.slr-dis__tile-value { font-family: var(--font-mono); font-weight: 700; font-size: 20px; }
-.slr-dis__tile-value--muted { color: var(--text-muted); }
-.slr-dis__tile-note { font-size: var(--fs-tiny); color: var(--text-muted); }
-
 .slr-dis__sl { display: flex; gap: var(--gap-sm); flex-wrap: wrap; }
 .slr-dis__sl-chip {
   padding: var(--gap-xs) var(--gap);

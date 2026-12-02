@@ -33,15 +33,6 @@
 }
 
 .slr-attr__lock { display: flex; flex-direction: column; gap: var(--gap-xs); }
-.slr-attr__lock-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--gap);
-  font-size: var(--fs-body);
-}
-.slr-attr__lock-n { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); }
-
 .slr-attr__gate {
   display: flex;
   justify-content: space-between;

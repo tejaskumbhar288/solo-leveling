@@ -104,7 +104,7 @@ export function IncidentReport() {
       </Notice>
 
       <Panel tone="warn">
-        <div className="slr-dis__risk">
+        <div className="slr-tiles">
           <label className="slr-field">
             <span className="slr-field__label">Day</span>
             <input className="slr-input" type="date" value={day} onChange={(e) => setDay(e.target.value)} />

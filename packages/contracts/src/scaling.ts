@@ -148,3 +148,11 @@ export const ProgressionView = z.object({
   })),
 });
 export type ProgressionView = z.infer<typeof ProgressionView>;
+
+// Inferred types for every schema the API and the app bind to.
+export type TierConfigInput = z.infer<typeof TierConfigInput>;
+export type StartAssessment = z.infer<typeof StartAssessment>;
+export type CancelUpgrade = z.infer<typeof CancelUpgrade>;
+export type StepDown = z.infer<typeof StepDown>;
+export type NotNow = z.infer<typeof NotNow>;
+export type ConfirmLimitRaise = z.infer<typeof ConfirmLimitRaise>;

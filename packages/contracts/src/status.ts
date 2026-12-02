@@ -149,3 +149,9 @@ export const SubscribePush = z.object({
   endpoint: z.url(),
   keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
 });
+
+// Inferred types for every schema the API and the app bind to.
+export type TierRowView = z.infer<typeof TierRowView>;
+export type MarkSeen = z.infer<typeof MarkSeen>;
+export type SubscribePush = z.infer<typeof SubscribePush>;
+export type DayHistoryView = z.infer<typeof DayHistoryView>;

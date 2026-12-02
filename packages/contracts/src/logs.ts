@@ -152,3 +152,9 @@ export const LogView = z.object({
   axpContribution: Cents.optional(),
 });
 export type LogView = z.infer<typeof LogView>;
+
+// Inferred types for every schema the API and the app bind to.
+export type WorkoutLog = z.infer<typeof WorkoutLog>;
+export type ProblemLog = z.infer<typeof ProblemLog>;
+export type AptitudeLog = z.infer<typeof AptitudeLog>;
+export type DeclareRest = z.infer<typeof DeclareRest>;

@@ -12,6 +12,10 @@ import { prepare } from './services/days';
 import { buildStatus } from './services/status';
 import { buildBoard } from './services/board';
 import { createLog, declareRest, deleteLog, updateLog } from './services/logs';
+import {
+  acknowledgeOverrun, buildSessionView, checkIn, completeRiskReview, reportIncident,
+  savePlan, submitNoTrade, submitReport,
+} from './services/session';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -152,6 +156,115 @@ export function createApp(cfg: AppConfig) {
       return { day: date };
     });
     return c.json(await boardAfter(userId, date, nowMs));
+  });
+
+  // ---- trading discipline (PRD 5.1-5.4)
+  const sessionAfter = async (userId: string, day: string, nowMs: number) => {
+    await prepare(cfg.db, userId, nowMs);
+    return buildSessionView(cfg.db, userId, day, nowMs);
+  };
+
+  app.get('/trading/sessions/:date', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const date = parseDay(c.req.param('date'));
+    await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildSessionView(cfg.db, userId, date, nowMs));
+  });
+
+  app.post('/trading/sessions/:date/plan', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const date = parseDay(c.req.param('date'));
+    const body = parse(COMMANDS.savePlan.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /trading/sessions/:date/plan', async (trx) => {
+      await savePlan(trx, userId, date, body as never, nowMs);
+      return { day: date };
+    });
+    return c.json(await sessionAfter(userId, date, nowMs));
+  });
+
+  app.post('/trading/sessions/:date/check-in', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const date = parseDay(c.req.param('date'));
+    const body = parse(COMMANDS.checkIn.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /trading/sessions/:date/check-in', async (trx) => {
+      await checkIn(trx, userId, date, body as never);
+      return { day: date };
+    });
+    return c.json(await sessionAfter(userId, date, nowMs));
+  });
+
+  app.post('/trading/sessions/:date/report', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const date = parseDay(c.req.param('date'));
+    const body = parse(COMMANDS.submitReport.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /trading/sessions/:date/report', async (trx) => {
+      await submitReport(trx, userId, date, body as never, nowMs);
+      return { day: date };
+    });
+    return c.json(await sessionAfter(userId, date, nowMs));
+  });
+
+  app.post('/trading/sessions/:date/no-trade', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const date = parseDay(c.req.param('date'));
+    const body = parse(COMMANDS.submitNoTrade.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+    await withIdempotency(cfg.db, userId, key, 'POST /trading/sessions/:date/no-trade', async (trx) => {
+      await submitNoTrade(trx, userId, date, body as never, nowMs);
+      return { day: date };
+    });
+    return c.json(await sessionAfter(userId, date, nowMs));
+  });
+
+  app.post('/trading/incidents', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.reportIncident.body, await c.req.json());
+    await prepare(cfg.db, userId, nowMs);
+    const r = await withIdempotency(cfg.db, userId, key, 'POST /trading/incidents', async (trx) => {
+      const id = await reportIncident(trx, userId, body as never);
+      return { id };
+    });
+    return c.json({ ok: true, replayed: r.replayed, incidentId: (r.body as { id: string }).id });
+  });
+
+  app.post('/trading/risk-overruns/:id/acknowledge', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.acknowledgeOverrun.body, await c.req.json());
+    const b = body as { reason: string; slippageContributed: boolean };
+    await withIdempotency(cfg.db, userId, key, 'POST /trading/risk-overruns/:id/acknowledge', async (trx) => {
+      await acknowledgeOverrun(trx, userId, c.req.param('id'), b.reason, b.slippageContributed, nowMs);
+      return { ok: true };
+    });
+    return c.json({ ok: true });
+  });
+
+  app.post('/trading/risk-reviews', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.completeRiskReview.body, await c.req.json());
+    const b = body as { overrunId: string };
+    await withIdempotency(cfg.db, userId, key, 'POST /trading/risk-reviews', async (trx) => {
+      await completeRiskReview(trx, userId, b.overrunId, body, nowMs);
+      return { ok: true };
+    });
+    return c.json({ ok: true });
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

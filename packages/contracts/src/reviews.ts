@@ -239,3 +239,10 @@ export const LedgerView = z.object({
 });
 export type LedgerView = z.infer<typeof LedgerView>;
 
+// Inferred types for every schema the API and the app bind to.
+export type ChallengeView = z.infer<typeof ChallengeView>;
+export type PatternView = z.infer<typeof PatternView>;
+export type TrialView = z.infer<typeof TrialView>;
+export type GateCheckView = z.infer<typeof GateCheckView>;
+export type AnalysisFinding = z.infer<typeof AnalysisFinding>;
+export type AchievementView = z.infer<typeof AchievementView>;

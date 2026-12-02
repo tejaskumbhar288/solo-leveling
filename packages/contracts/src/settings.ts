@@ -126,3 +126,13 @@ export const SettingsView = z.object({
   disciplineRank: Rank,
 });
 export type SettingsView = z.infer<typeof SettingsView>;
+
+// Inferred types for every schema the API and the app bind to.
+export type Reminders = z.infer<typeof Reminders>;
+export type SetGeneralSettings = z.infer<typeof SetGeneralSettings>;
+export type SetHolidays = z.infer<typeof SetHolidays>;
+export type SetQuestTargets = z.infer<typeof SetQuestTargets>;
+export type RuleInput = z.infer<typeof RuleInput>;
+export type SetRules = z.infer<typeof SetRules>;
+export type SetRestPolicy = z.infer<typeof SetRestPolicy>;
+export type EquipTitle = z.infer<typeof EquipTitle>;

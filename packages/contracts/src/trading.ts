@@ -173,3 +173,8 @@ export const DisciplineDashboard = z.object({
   }).nullable(),
 });
 export type DisciplineDashboard = z.infer<typeof DisciplineDashboard>;
+
+// Inferred types for every schema the API and the app bind to.
+export type CheckIn = z.infer<typeof CheckIn>;
+export type AcknowledgeOverrun = z.infer<typeof AcknowledgeOverrun>;
+export type RuleDefView = z.infer<typeof RuleDefView>;

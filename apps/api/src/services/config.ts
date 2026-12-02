@@ -17,17 +17,34 @@ export interface ResolvedConfig {
   rules: unknown[];
 }
 
-/** The newest version effective on or before `day`. */
+/**
+ * The newest version effective on or before `day`.
+ *
+ * When the day is EARLIER than every version — an account bootstrapped today being asked
+ * about yesterday, or a day backfilled from an import — the earliest version applies.
+ * Falling through to the hard-coded defaults instead would quietly answer with an empty
+ * rule set and the stock schedule, which is worse than being a day early.
+ */
 async function versionFor<T extends 'settings_versions' | 'trading_schedule_versions' | 'quest_target_versions' | 'rule_set_versions'>(
   db: Db, table: T, userId: string, day: LocalDay,
 ) {
-  return db
+  const applicable = await db
     .selectFrom(table as 'settings_versions')
     .selectAll()
     .where('user_id', '=', userId)
     .where('effective_from_day', '<=', day)
     .orderBy('effective_from_day', 'desc')
     .orderBy('version', 'desc')
+    .limit(1)
+    .executeTakeFirst();
+  if (applicable) return applicable;
+
+  return db
+    .selectFrom(table as 'settings_versions')
+    .selectAll()
+    .where('user_id', '=', userId)
+    .orderBy('effective_from_day', 'asc')
+    .orderBy('version', 'asc')
     .limit(1)
     .executeTakeFirst();
 }

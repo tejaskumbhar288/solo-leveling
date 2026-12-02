@@ -1,0 +1,61 @@
+/* Board 3 · Attributes & ranks. From docs/ui/project/Attributes.dc.html. */
+
+.slr-attr__head { display: flex; align-items: center; gap: var(--gap-md); }
+.slr-attr__back {
+  width: var(--tap); height: var(--tap);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-bright); text-decoration: none; font-size: 22px;
+}
+.slr-attr__h1 { font-size: var(--fs-h3); white-space: nowrap; }
+
+.slr-attr__summary { display: flex; align-items: center; gap: var(--gap-xl); }
+.slr-attr__stat { display: flex; flex-direction: column; align-items: center; }
+.slr-attr__stat-value { font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-h1); line-height: 1; }
+.slr-attr__stat-label { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: var(--ls-label); color: var(--text-muted); }
+
+.slr-attr__ladder { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap-xs); flex: 1; }
+.slr-attr__rung {
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body-lg);
+  padding: var(--gap-xs) 0;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(143, 163, 191, 0.35);
+  color: var(--text-muted);
+}
+.slr-attr__rung--past { background: var(--fill-accent-25); border-color: transparent; color: var(--text-bright); }
+.slr-attr__rung--now {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 12px rgba(77, 178, 255, 0.6);
+}
+
+.slr-attr__lock { display: flex; flex-direction: column; gap: var(--gap-xs); }
+.slr-attr__lock-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap);
+  font-size: var(--fs-body);
+}
+.slr-attr__lock-n { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); }
+
+.slr-attr__gate {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+.slr-attr__gate-label { min-width: 0; }
+.slr-attr__gate-n { font-family: var(--font-mono); white-space: nowrap; }
+.slr-attr__gate-n--met { color: var(--text-bright); }
+
+.slr-attr__trial { font-size: var(--fs-body); color: var(--text-soft); }
+
+.slr-attr__trend { display: flex; align-items: flex-end; gap: 2px; height: 48px; }
+.slr-attr__trend-bar { flex: 1; background: var(--accent); border-radius: 1px 1px 0 0; }
+.slr-attr__trend-bar--empty { background: var(--track); }

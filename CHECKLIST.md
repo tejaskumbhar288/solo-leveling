@@ -65,7 +65,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Off-schedule incident screen (5c), with the full effect list: what resets, what does not, and that nothing paid is taken back
 - [x] 8 Playwright E2E for the Discipline tab (18 overall)
 - [x] Weekly Hunter Review screen (board 8), driven end to end against a real seeded trading week
-- [ ] Attributes detail (3)
+- [x] Attributes detail (board 3): the rank ladder, all three locks with real progress, the trial, and a 30-day AXP trend
 
 ## Phase P5–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)

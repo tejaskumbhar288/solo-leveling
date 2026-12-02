@@ -39,6 +39,8 @@ const ScalingFlow = lazy(() =>
   import('../features/scaling/ScalingFlow').then((m) => ({ default: m.ScalingFlow })));
 const WeeklyReview = lazy(() =>
   import('../features/reviews/WeeklyReview').then((m) => ({ default: m.WeeklyReview })));
+const ProfileScreen = lazy(() =>
+  import('../features/profile/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
 
 // ---------- Status tab ----------
 const statusRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: StatusScreen });
@@ -65,7 +67,7 @@ const analysisRoute = r('/reports/analysis', () => <Pending board="9b · System 
 const monthlyRoute = r('/reports/monthly/$month', () => <Pending board="Monthly report" phase="P6" />);
 
 // ---------- Profile tab ----------
-const profileRoute = r('/profile', () => <Pending board="10 · Profile & settings" phase="P5" />);
+const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: '/profile', component: ProfileScreen });
 
 export const routeTree = rootRoute.addChildren([
   statusRoute, attributeRoute,

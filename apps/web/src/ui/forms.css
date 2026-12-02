@@ -21,6 +21,10 @@
 }
 .slr-input::placeholder { color: var(--text-muted); }
 
+/* A figure rather than prose: monospace, right-aligned, big enough to read at a glance. */
+.slr-input--num { font-family: var(--font-mono); font-weight: 700; font-size: 16px; text-align: right; }
+.slr-input[readonly] { color: var(--text-muted); border-color: var(--line-quiet); }
+
 .slr-textarea {
   box-sizing: border-box;
   background: var(--bg-bar);

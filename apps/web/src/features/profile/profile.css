@@ -1,0 +1,104 @@
+/* Board 10 · Profile and settings. Shared blocks live in ui/blocks.css and ui/forms.css. */
+
+.slr-prof__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-lg);
+}
+.slr-prof__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h2);
+  letter-spacing: var(--ls-title);
+}
+.slr-prof__sub { margin: 2px 0 0; font-size: var(--fs-small); color: var(--text-muted); }
+
+/* ---------- the week of trading days ---------- */
+.slr-prof__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-xs);
+}
+.slr-prof__day {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r);
+  border: 1px solid var(--line-quiet);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body);
+}
+.slr-prof__day--on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* ---------- a label with its field on the right ---------- */
+.slr-prof__row {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  align-items: center;
+  gap: var(--gap);
+  font-size: var(--fs-body);
+  padding: var(--gap-xs) 0;
+  border-bottom: 1px solid var(--line-inner);
+}
+.slr-prof__row:last-of-type { border-bottom: 0; }
+.slr-prof__help { font-size: var(--fs-tiny); color: var(--text-muted); }
+.slr-prof__reminder { display: flex; gap: var(--gap-sm); align-items: center; justify-content: flex-end; }
+.slr-prof__reminder .slr-input { padding: 0 var(--gap-sm); min-width: 0; }
+
+/* ---------- one tier ---------- */
+.slr-prof__tier {
+  background: var(--panel-2);
+  border-radius: var(--r);
+  padding: var(--gap-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.slr-prof__tier--on { border: 1px solid var(--line-strong); box-shadow: var(--glow); }
+
+/* ---------- one rule ---------- */
+.slr-prof__rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--gap) 0;
+  border-bottom: 1px solid var(--line-inner);
+}
+.slr-prof__rule:last-of-type { border-bottom: 0; }
+.slr-prof__rule-head { display: flex; align-items: center; gap: var(--gap); }
+.slr-prof__rule-id {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-body-lg);
+  color: var(--accent);
+  min-width: 34px;
+}
+.slr-prof__rule-toggle { margin-left: auto; min-height: 36px; }
+.slr-prof__rule-text { font-size: var(--fs-small); color: var(--text-soft); line-height: 1.45; }
+.slr-prof__sev {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.slr-prof__sev--major { color: var(--warn-text); }
+
+.slr-prof__remove {
+  background: transparent;
+  border: 1px solid var(--line-quiet);
+  border-radius: var(--r);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-tiny);
+  letter-spacing: 1px;
+  min-height: 32px;
+  padding: 0 var(--gap-md);
+}

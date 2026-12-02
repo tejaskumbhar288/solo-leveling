@@ -126,7 +126,6 @@
   gap: var(--gap);
   font-size: var(--fs-body);
 }
-.slr-input--num { font-family: var(--font-mono); font-weight: 700; font-size: 16px; text-align: right; }
 .slr-trade__ok { font-size: var(--fs-tiny); color: var(--text-bright); }
 .slr-trade__warn { font-size: var(--fs-tiny); color: var(--warn-text); }
 .slr-trade__exits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-xs); }

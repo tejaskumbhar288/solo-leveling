@@ -2,7 +2,7 @@
 // keeps the Hunter streak, and the preview says so before the report is sent.
 import { useEffect, useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
-import type { RuleId, SessionView } from '@slr/contracts';
+import type { RuleAnswers, SessionView } from '@slr/contracts';
 import { Button, Eyebrow, Notice, Panel, PanelTitle, Screen } from '../../ui/primitives';
 import { newId, problemDetail, useSession, useSessionCommand } from './useDiscipline';
 import './discipline.css';
@@ -23,7 +23,7 @@ export function SessionReport() {
   const submit = useSessionCommand('submitReport', date);
 
   const [trades, setTrades] = useState<Draft[]>([]);
-  const [answers, setAnswers] = useState<Partial<Record<RuleId, boolean>>>({});
+  const [answers, setAnswers] = useState<RuleAnswers>({});
   const [journal, setJournal] = useState('');
   const [pnl, setPnl] = useState('');
   const [error, setError] = useState<string | null>(null);

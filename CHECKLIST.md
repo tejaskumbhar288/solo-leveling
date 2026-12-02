@@ -68,14 +68,17 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 ## Phase P4 — trading discipline screens
 - [x] Trading Discipline dashboard (board 5), Session report (5a) and No-trade report (5b), all wired to the real API and driven in a browser end to end
 - [x] Off-schedule incident screen (5c), with the full effect list: what resets, what does not, and that nothing paid is taken back
-- [x] 8 Playwright E2E for the Discipline tab (18 overall)
+- [x] 8 Playwright E2E for the Discipline tab (26 overall)
 - [x] Weekly Hunter Review screen (board 8), driven end to end against a real seeded trading week
 - [x] Attributes detail (board 3): the rank ladder, all three locks with real progress, the trial, and a 30-day AXP trend
 
 ## Phase P5 — scaling and progression screens
 - [x] Trading progression (board 6) and the scaling flow (6a: assessment, deliberate review, approval, cooling-off, probation, step-down, not now) — driven end to end in a browser through to cooling-off
 - [x] Shared UI blocks moved to `ui/blocks.css` (segmented nav, stat tile, measure row) after the third time a block styled in one feature rendered bare in another
-- [ ] Profile & settings (board 10), Achievements and statistics (9), System Analysis (9b), System windows (11)
+- [x] Profile & settings (board 10): identity and the cosmetic title picker, trading schedule, the five Dollar SL tiers with the current one read-only, the daily loss limit with its raise review, every quest-target threshold for all three day templates, the rest-day allowance, the Strength baselines, the rule set, reminders and market holidays — driven in a real browser against the real API through to a live cooling-off
+  - `useSettingsCommand` is now constrained to commands that actually answer with a SettingsView. Pointing it at the max-daily-loss command (which answers with the scaling state) wrote the wrong shape into the settings cache and blanked the screen; the compiler refuses that now.
+  - `.slr-input--num` moved to `ui/forms.css` — the fourth time a style written inside one feature rendered bare in another.
+- [ ] Achievements and statistics (9), System Analysis (9b), System windows (11)
 
 ## Phase P6–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)

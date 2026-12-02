@@ -370,12 +370,25 @@ export function analyse(x: AnalysisInput): Finding[] {
     const entries = Object.entries(x.axpThisMonth) as [Attr, number][];
     const lowest = entries.reduce((lo, e) => (e[1] < lo[1] ? e : lo), entries[0]!);
     const others = entries.filter((e) => e[0] !== lowest[0]).map((e) => e[1]).sort((a, b) => a - b);
-    out.push({
-      id: 'balance.lowest', attribute: 'BALANCE', title: `${lowest[0]} gained the least AXP this month.`,
-      evidence: `${lowest[1].toLocaleString('en-GB')} AXP, against ${others[0]?.toLocaleString('en-GB')}–${others.at(-1)?.toLocaleString('en-GB')} for the others.`,
-      status: 'needs_attention', sample: 'All logs', period: P, minimum: 'None (monthly comparison)',
-      suggestion: `one extra ${lowest[0]} session`,
-    });
+    const highest = others.at(-1) ?? 0;
+
+    // There is only something to say when the attributes actually differ. On a fresh
+    // account every one of them is at 0, and naming one of five equal zeros as the
+    // neglected attribute is not a finding — it is the alphabet. Section 9's own rule
+    // applies: below the evidence it needs, the System says so instead of concluding.
+    if (highest === 0 || lowest[1] === highest) {
+      out.push(insufficient('balance.lowest', 'BALANCE', 'Attribute balance',
+        'Compares the AXP each attribute gained this month.',
+        `${entries.reduce((n, e) => n + e[1], 0).toLocaleString('en-GB')} AXP this month`, P,
+        'at least one attribute ahead of another'));
+    } else {
+      out.push({
+        id: 'balance.lowest', attribute: 'BALANCE', title: `${lowest[0]} gained the least AXP this month.`,
+        evidence: `${lowest[1].toLocaleString('en-GB')} AXP, against ${others[0]?.toLocaleString('en-GB')}–${highest.toLocaleString('en-GB')} for the others.`,
+        status: 'needs_attention', sample: 'All logs', period: P, minimum: 'None (monthly comparison)',
+        suggestion: `one extra ${lowest[0]} session`,
+      });
+    }
     for (const a of x.dormant) {
       out.push({
         id: `balance.dormant.${a}`, attribute: 'BALANCE', title: `${a} is dormant.`,

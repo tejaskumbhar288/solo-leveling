@@ -3,8 +3,9 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import {
-  BASE_PATH, COMMANDS, CreateLog, DeclareRest, LocalDay, UpdateLog, problem, type Problem,
+  BASE_PATH, COMMANDS, CreateLog, DeclareRest, LocalDay, QUERIES, UpdateLog, problem, type Problem,
 } from '@slr/contracts';
+import { addDays } from '@slr/engine';
 import type { Db } from './lib/db';
 import { verifyBearer, verifyTickSecret, type AuthConfig, type Principal } from './lib/auth';
 import { ProblemError, fail, requireIdempotencyKey, translatePgError, withIdempotency } from './lib/idempotency';
@@ -23,6 +24,9 @@ import {
   approveUpgrade, buildProgression, buildScalingState, cancelUpgrade, confirmLimitRaise,
   setMaxDailyLoss, setTiers, startAssessment, stepDownTier, submitAssessmentReview,
 } from './services/scaling';
+import {
+  buildAchievements, buildAnalysis, buildChallenges, buildLedger, buildMonthly,
+} from './services/reports';
 import {
   buildSettings, equipTitle, guardApprovedDollarSl, setGeneral, setHolidays, setQuestTargets,
   setRestPolicy, setRules, setSchedule, setStrengthBaselines,
@@ -503,6 +507,53 @@ export function createApp(cfg: AppConfig) {
       return { ok: true };
     });
     return c.json(await settingsAfter(userId, nowMs));
+  });
+
+  // ---- reports (boards 9 and 9b, PRD sections 7 and 9, AC-39, D26)
+  app.get('/achievements', async (c) => {
+    const { userId } = c.get('principal');
+    const { snapshot } = await prepare(cfg.db, userId, c.get('nowMs'));
+    return c.json(await buildAchievements(cfg.db, userId, snapshot));
+  });
+
+  app.get('/analysis', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildAnalysis(cfg.db, userId, snapshot, today, nowMs));
+  });
+
+  app.get('/weekly-challenges/:week', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    const raw = c.req.param('week') ?? '';
+    const week = raw === 'latest' ? resolveWeek('latest', today) : resolveWeek(parseDay(raw), today);
+    return c.json(await buildChallenges(cfg.db, userId, week, snapshot, today));
+  });
+
+  app.get('/reports/monthly/:month', async (c) => {
+    const { userId } = c.get('principal');
+    const month = c.req.param('month') ?? '';
+    if (!/^\d{4}-\d{2}$/.test(month)) fail('VALIDATION_FAILED', 'the month must be YYYY-MM');
+    await prepare(cfg.db, userId, c.get('nowMs'));
+    return c.json(await buildMonthly(cfg.db, userId, month));
+  });
+
+  app.get('/ledger', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const { today } = await prepare(cfg.db, userId, nowMs);
+    const q = parse(QUERIES.ledger.query, {
+      from: c.req.query('from') ?? addDays(today, -29),
+      to: c.req.query('to') ?? today,
+      ...(c.req.query('currency') ? { currency: c.req.query('currency') } : {}),
+      ...(c.req.query('attribute') ? { attribute: c.req.query('attribute') } : {}),
+    }) as { from: string; to: string; currency?: 'HXP' | 'AXP'; attribute?: 'STR' };
+    return c.json(await buildLedger(cfg.db, userId, q.from, q.to, {
+      ...(q.currency ? { currency: q.currency } : {}),
+      ...(q.attribute ? { attribute: q.attribute } : {}),
+    }));
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

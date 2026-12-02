@@ -1,7 +1,7 @@
 // The Status read model (Stage 4 board 2). Every credited number comes from the stored
 // snapshot, which only finalizeDay writes. Today is reported separately as in progress (D23).
 import {
-  AXP_THRESHOLD, RANKS, dayTypeOf, hunterRank, levelFromTotal, localDayOf, rankAt, rankIndex,
+  ACHIEVEMENTS, AXP_THRESHOLD, RANKS, dayTypeOf, hunterRank, levelFromTotal, localDayOf, rankAt, rankIndex,
   statOf, streakMultBp, evaluateTiers, emptyLogs,
 } from '@slr/engine';
 import type { Attr, LocalDay, ProgressSnapshot, Rank } from '@slr/engine';
@@ -9,6 +9,7 @@ import type { StatusView } from '@slr/contracts';
 import type { Db } from '../lib/db';
 import { resolveConfig, riskProfileAt } from './config';
 import { buildDayInputs } from './inputs';
+import { analysisSummary } from './reports';
 
 const ATTR_ORDER: Attr[] = ['DIS', 'STR', 'COM', 'INT', 'ANA'];
 
@@ -33,9 +34,10 @@ const noteFor = (attr: Attr, axp: number, rank: Rank, dormant: boolean): string 
 export async function buildStatus(
   db: Db, userId: string, snapshot: ProgressSnapshot, today: LocalDay, nowMs: number,
 ): Promise<StatusView> {
-  const [user, cfg] = await Promise.all([
-    db.selectFrom('users').select(['display_name']).where('id', '=', userId).executeTakeFirst(),
+  const [user, cfg, analysis] = await Promise.all([
+    db.selectFrom('users').select(['display_name', 'equipped_title']).where('id', '=', userId).executeTakeFirst(),
     resolveConfig(db, userId, today),
+    analysisSummary(db, userId, snapshot, today),
   ]);
 
   const level = levelFromTotal(snapshot.totalHxp);
@@ -99,7 +101,7 @@ export async function buildStatus(
 
   return {
     displayName: user?.display_name ?? 'Hunter',
-    title: titleOf(snapshot),
+    title: titleOf(user?.equipped_title),
     level: level.level,
     xpIntoLevel: level.into,
     xpForLevel: level.need,
@@ -139,18 +141,16 @@ export async function buildStatus(
       reportSubmitted: session?.report_submitted_at != null,
       approvedDollarSlCents: risk.approvedDollarSlCents,
     },
-    // System Analysis is served by its own endpoint; the Status strip shows its headline
-    // only once there is enough history for a finding, so it stays empty on a new account.
-    analysis: { findings: 0, awaitingData: 0, headline: null },
+    // System Analysis is served by its own endpoint; this strip is the same engine answer,
+    // counted. On a new account every trend is "insufficient data", so there is no headline.
+    analysis,
     serverTime: new Date(nowMs).toISOString(),
   };
 }
 
 /** The equipped title is cosmetic and never names a rank (PRD 7.3). */
-const titleOf = (s: ProgressSnapshot): string | null => {
-  const equipped = (s as unknown as { equippedTitle?: string }).equippedTitle;
-  return equipped ?? null;
-};
+const titleOf = (code: string | null | undefined): string | null =>
+  (code ? ACHIEVEMENTS.find((a) => a.code === code)?.title ?? null : null);
 
 export const todayFor = (nowMs: number, tz: string, resetTime: string): LocalDay =>
   localDayOf(nowMs, tz, resetTime);

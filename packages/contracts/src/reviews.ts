@@ -89,7 +89,14 @@ export const ChallengeView = z.object({
   progress: z.int().nonnegative(),
   goal: z.int().positive(),
   /** Quality bars rise by 5 percentage points per attribute rank above D. */
-  qualityBar: z.object({ label: z.string(), value: z.int(), met: z.boolean() }).nullable(),
+  /** `required` is the bar for this rank; `base` is the D-Rank bar it rose from (7.1). */
+  qualityBar: z.object({
+    label: z.string(),
+    value: z.number().nullable(),
+    required: z.number(),
+    base: z.number(),
+    met: z.boolean(),
+  }).nullable(),
   complete: z.boolean(),
   xp: z.literal(75),
 });
@@ -156,7 +163,14 @@ export const AttributeView = z.object({
 export type AttributeView = z.infer<typeof AttributeView>;
 
 // ---------- reports and System Analysis ----------
-export const FindingStatus = z.enum(['record', 'needs_attention', 'insufficient_data']);
+/**
+ * The five the engine actually produces. The first three were all this declared, so a
+ * trend that improved or declined — the two the whole section-9 trend machinery exists to
+ * report — would have failed validation on its way to the screen.
+ */
+export const FindingStatus = z.enum([
+  'improving', 'declining', 'needs_attention', 'record', 'insufficient_data',
+]);
 export const AnalysisFinding = z.object({
   id: z.string(),
   attribute: z.string(),

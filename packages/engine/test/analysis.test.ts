@@ -202,6 +202,18 @@ describe('section 9 — System Analysis', () => {
     expect(f.title).toBe('ANA gained the least AXP this month.');
   });
 
+  it('with every attribute at the same AXP there is no neglected one, and the System says so', () => {
+    const x = base();
+    x.axpThisMonth = { STR: 0, COM: 0, INT: 0, ANA: 0, DIS: 0 };
+    const f = find(analyse(x), 'balance.lowest')!;
+    expect(f.status).toBe('insufficient_data');
+    expect(f.suggestion).toBeNull();
+    expect(f.minimum).toMatch(/at least one attribute ahead of another/);
+
+    x.axpThisMonth = { STR: 300, COM: 300, INT: 300, ANA: 300, DIS: 300 };
+    expect(find(analyse(x), 'balance.lowest')!.status).toBe('insufficient_data');
+  });
+
   it('calls out a dormant attribute without implying anything was lost (6.7)', () => {
     const x = base();
     x.dormant = ['ANA'];

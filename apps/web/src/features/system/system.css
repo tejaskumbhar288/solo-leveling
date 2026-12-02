@@ -1,0 +1,47 @@
+/* Board 11 · System windows.
+ * "Each window appears centred over the current screen on a dimmed backdrop." */
+
+.slr-sysbackdrop {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--gap-xl);
+  background: rgba(3, 5, 10, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.slr-sw {
+  width: 100%; max-width: 340px;
+  background: var(--panel-2); border-radius: var(--r-panel);
+  padding: var(--gap-xl);
+  display: flex; flex-direction: column; align-items: center; gap: var(--gap);
+  text-align: center;
+  max-height: 80vh; overflow-y: auto;
+}
+.slr-sw--bright { border: 1.5px solid var(--accent); box-shadow: 0 0 30px rgba(40, 140, 255, 0.35); }
+.slr-sw--calm { border: 1px solid rgba(201, 221, 242, 0.55); }
+
+.slr-sw__tag {
+  font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-tiny);
+  letter-spacing: 2px; padding: 3px 8px; border-radius: var(--r-sm);
+}
+.slr-sw__tag--bright { color: var(--on-accent); background: var(--text-bright); }
+.slr-sw__tag--calm { color: var(--text); border: 1px solid rgba(201, 221, 242, 0.55); }
+
+.slr-sw__title {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-title-sm); letter-spacing: var(--ls-title); line-height: 1.25;
+}
+.slr-sw__body { margin: 0; font-size: var(--fs-small); color: var(--text-soft); line-height: 1.5; }
+
+.slr-sw__lines { margin: 0; width: 100%; display: flex; flex-direction: column; gap: var(--gap-xs); }
+.slr-sw__lines > div {
+  display: flex; justify-content: space-between; gap: var(--gap);
+  align-items: baseline; text-align: left;
+}
+.slr-sw__lines dt { font-size: var(--fs-tiny); color: var(--text-muted); line-height: 1.4; }
+.slr-sw__lines dd {
+  margin: 0; font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-small);
+  color: var(--text-bright); white-space: nowrap;
+}
+
+.slr-sw .slr-btn { width: 100%; margin-top: var(--gap-xs); }

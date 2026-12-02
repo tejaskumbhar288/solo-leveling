@@ -5,7 +5,7 @@
 // the same result it would have produced on time.
 import {
   ENGINE_VERSION, addDays, dayTypeOf, emptyLogs, finalizeDay, finalizationInstant,
-  initialSnapshot, localDayOf,
+  ACHIEVEMENTS, ACHIEVEMENT_CONDITION, initialSnapshot, localDayOf,
 } from '@slr/engine';
 import type { DayType, LedgerDraft, LocalDay, ProgressSnapshot, SystemEvent } from '@slr/engine';
 import type { Db } from '../lib/db';
@@ -110,9 +110,17 @@ export async function catchUp(db: Db, userId: string, nowMs: number): Promise<Ca
   return { finalized, snapshot: snap, events };
 }
 
+const describe = (code: string) => {
+  const def = ACHIEVEMENTS.find((a) => a.code === code);
+  return def
+    ? { name: def.name, tier: def.tier, condition: ACHIEVEMENT_CONDITION[def.code] ?? '', title: def.title ?? null }
+    : {};
+};
+
 async function writeFinalization(
   db: Db, userId: string, day: LocalDay,
-  ledger: LedgerDraft[], next: ProgressSnapshot, dayResult: unknown, events: SystemEvent[],
+  ledger: LedgerDraft[], next: ProgressSnapshot,
+  dayResult: { classification?: { outcome?: string } | null }, events: SystemEvent[],
 ): Promise<void> {
   await db.transaction().execute(async (trx) => {
     // Re-check inside the transaction: two concurrent requests must not both finalize.
@@ -154,16 +162,28 @@ async function writeFinalization(
         }).execute();
       }
       await trx.insertInto('notifications').values({
-        user_id: userId, kind: e.kind, payload: JSON.stringify(e) as never,
-        requires_ack: e.kind === 'violation' ? false : false,
+        user_id: userId, kind: e.kind,
+        // The window shows the achievement by name and tier, which the event does not
+        // carry. Resolving it here keeps the engine's table off the phone's bundle.
+        payload: JSON.stringify(e.kind === 'achievement' ? { ...e, ...describe(e.code) } : e) as never,
       }).execute();
     }
 
+    // `day_results` holds the CURRENT answer for a day. So that an amendment can never
+    // erase the first one, the previous outcome goes to the audit log and the status
+    // version counts how many times the day has been restated. Nothing re-finalizes a
+    // closed day yet (see the recalculation item in CHECKLIST.md); this is the record
+    // that makes it possible to, without a migration after the fact.
+    const previous = await trx.selectFrom('day_results').select(['result', 'status_version'])
+      .where('user_id', '=', userId).where('day', '=', day).executeTakeFirst();
+    const statusVersion = (previous?.status_version ?? 0) + 1;
+
     await trx
       .insertInto('day_results')
-      .values({ user_id: userId, day, result: JSON.stringify(dayResult) as never })
+      .values({ user_id: userId, day, result: JSON.stringify(dayResult) as never, status_version: 1 })
       .onConflict((oc) => oc.columns(['user_id', 'day']).doUpdateSet({
         result: JSON.stringify(dayResult) as never,
+        status_version: statusVersion,
       }))
       .execute();
 
@@ -189,7 +209,15 @@ async function writeFinalization(
 
     await trx.insertInto('audit_log').values({
       user_id: userId, actor: 'system', action: 'finalize_day', entity: 'days', entity_id: day,
-      after: JSON.stringify({ ledgerEntries: ledger.length }) as never,
+      before: (previous ? JSON.stringify({
+        outcome: (previous.result as { classification?: { outcome?: string } }).classification?.outcome ?? null,
+      }) : null) as never,
+      after: JSON.stringify({
+        day,
+        ledgerEntries: ledger.length,
+        statusVersion,
+        outcome: dayResult.classification?.outcome ?? null,
+      }) as never,
     }).execute();
   });
 }

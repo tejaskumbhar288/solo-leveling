@@ -1,7 +1,7 @@
 // The Reports tab's own three destinations, in the segmented nav the boards use.
 import { Link } from '@tanstack/react-router';
 
-type Where = 'achievements' | 'analysis' | 'review';
+type Where = 'achievements' | 'analysis' | 'history';
 
 const item = (on: boolean) => `slr-segnav__item${on ? ' slr-segnav__item--on' : ''}`;
 
@@ -14,9 +14,9 @@ export function ReportsNav({ current }: { current: Where }) {
       {current === 'analysis'
         ? <span className={item(true)} aria-current="page">ANALYSIS</span>
         : <Link to="/reports/analysis" className={item(false)}>ANALYSIS</Link>}
-      {current === 'review'
-        ? <span className={item(true)} aria-current="page">REVIEW</span>
-        : <Link to="/reports/weekly-review/$week" params={{ week: 'latest' }} className={item(false)}>REVIEW</Link>}
+      {current === 'history'
+        ? <span className={item(true)} aria-current="page">HISTORY</span>
+        : <Link to="/history" search={{}} className={item(false)}>HISTORY</Link>}
     </nav>
   );
 }

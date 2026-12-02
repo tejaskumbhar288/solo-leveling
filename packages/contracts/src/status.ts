@@ -126,10 +126,16 @@ export const DayHistoryView = z.object({
   originalSessionOutcome: z.string().nullable(),
 });
 
+/**
+ * Every kind the server can store. `revived` and `step_down_recommended` are engine
+ * SystemEvents that finalization writes straight to the feed, so leaving them out
+ * made the whole feed fail to parse the first time an attribute came back.
+ */
 export const NotificationKind = z.enum([
   'quest_complete', 'day_finalized', 'level_up', 'rank_up', 'achievement',
   'raid_clear', 'violation', 'risk_overrun', 'tier_reverted', 'tier_activated',
-  'eligibility', 'arise_available', 'dormant', 'trial_available', 'review_amended',
+  'eligibility', 'arise_available', 'dormant', 'revived', 'step_down_recommended',
+  'trial_available', 'review_amended',
 ]);
 
 export const NotificationView = z.object({

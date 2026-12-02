@@ -77,10 +77,15 @@ export function PendingNote({ children }: { children: ReactNode }) {
 }
 
 export function Button({
-  children, variant = 'primary', ...rest
-}: { children: ReactNode; variant?: 'primary' | 'ghost' | 'cta' | 'warn' } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  children, variant = 'primary', ref, ...rest
+}: {
+  children: ReactNode;
+  variant?: 'primary' | 'ghost' | 'cta' | 'warn';
+  /** React 19 passes a ref as a plain prop; a dialog needs one to take focus. */
+  ref?: React.Ref<HTMLButtonElement>;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className={`slr-btn slr-btn--${variant}`} {...rest}>
+    <button ref={ref} type="button" className={`slr-btn slr-btn--${variant}`} {...rest}>
       {children}
     </button>
   );

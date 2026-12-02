@@ -61,18 +61,21 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
   - The Status strip's analysis counts were hard-coded zeros; they are the same engine answer as the Analysis screen now, and a test asserts the two cannot disagree.
   - `FindingStatus` in the contracts declared three of the five statuses the engine produces, so `improving` and `declining` — the whole point of the trend machinery — would have failed validation on the way to the screen.
   - **Engine fix:** the balance finding named an attribute as neglected even when all five were equal, so a brand-new account opened on "STR gained the least AXP this month. 0 AXP, against 0–0." It now answers "Insufficient data" until one attribute is actually ahead of another.
-- [ ] Remaining commands and read models: notifications, export/import, `/internal/tick` job set
+- [x] Notifications and history: `GET /days/:date`, `GET /history`, `GET /notifications`,
+  `POST /notifications/:id/seen` (first acknowledgement wins, so a second tap cannot move
+  the time), `POST /push-subscriptions`
+- [ ] Remaining commands and read models: export/import, `/internal/tick` job set
 
 ## Phase P3 — daily loop screens
 - [x] Quest Board (boards 4 / 7a / 7b are one screen; the template comes from the day): tier criteria and progress counters from the server, pending XP with the multiplier shown for information, Arise / Return / dormant / non-trading / finalized banners, rest-day row
 - [x] Log sheets (board 4a) for STR, COM, INT and ANA: no tier buttons anywhere, a live "CALCULATED" line, and every save goes through the outbox
 - [x] Verified in a browser against the real API: logging a workout moves the board to STD and the pending XP to 25
-- [ ] History screen, day view
+- [x] History screen and day view (month list, one day in full)
 
 ## Phase P4 — trading discipline screens
 - [x] Trading Discipline dashboard (board 5), Session report (5a) and No-trade report (5b), all wired to the real API and driven in a browser end to end
 - [x] Off-schedule incident screen (5c), with the full effect list: what resets, what does not, and that nothing paid is taken back
-- [x] 8 Playwright E2E for the Discipline tab (34 overall)
+- [x] 8 Playwright E2E for the Discipline tab (45 overall)
 - [x] Weekly Hunter Review screen (board 8), driven end to end against a real seeded trading week
 - [x] Attributes detail (board 3): the rank ladder, all three locks with real progress, the trial, and a 30-day AXP trend
 
@@ -84,7 +87,9 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
   - `.slr-input--num` moved to `ui/forms.css` — the fourth time a style written inside one feature rendered bare in another.
 - [x] Achievements and statistics (board 9) and System Analysis (9b), plus the monthly report: the Discipline cards with their progress bars, the general grid, the HISTORICALLY INVALIDATED badge that keeps its date and its XP, the AXP balance, Standard completion, and every analysis finding with its sample, period and minimum. Driven in a browser against a month of real seeded history.
   - The two monthly callouts carry their OWN notes now. Collapsing them into one meant the screen could print "Most neglected: STR 0%" and "Insufficient data" one line apart.
-- [ ] System windows and rest day (board 11), History screen and day view
+- [x] System windows and rest day (board 11): nine windows driven by the real
+  notification feed, the overrun window closable only by its acknowledge button (D32),
+  and the rest-day confirmation sheet
 
 ## Phase P6–P7 (not started)
 - [ ] Log sheets, Quest Board, Status, History screens (Stage 4 boards)
@@ -92,7 +97,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [ ] Scaling screens: progression, assessment, approval, cooling, probation, step-down
 - [ ] Reports: weekly, monthly, System Analysis; achievements screen
 - [ ] Offline outbox (Dexie) + sync
-- [ ] Web Push reminders, System windows
+- [ ] Web Push reminders (the subscription endpoint exists; nothing sends yet)
 - [ ] Export / import, nightly backup, restore drill
 - [ ] Playwright E2E at 390×844, visual regression vs Stage 4, accessibility, Lighthouse
 
@@ -103,3 +108,25 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - A10: the no-trade note counts as the journal for the J rule.
 - A11: STR minutes are capped at 90 per day across all workouts, consumed in log order.
 - A12: Daily quest Hunter XP is stored as one ledger entry (`daily_quests`) with base, Clear Bonus and multiplier in `meta`, so the rounded total is exact.
+
+### Found while building board 11
+
+- `NotificationKind` in the contracts was missing `revived` and `step_down_recommended`,
+  which finalization writes straight to the feed. One such row made `NotificationsView`
+  fail to parse and the phone showed NO windows at all. Both kinds are in the enum now,
+  with a test.
+- `multBp` is hundredths of a multiple (115 = x1.15), not basis points, despite the name.
+  Two new screens had divided by 10,000.
+- The achievement notification now carries the name, tier and condition, resolved on the
+  server, so the phone does not ship the engine's 29-entry achievement table.
+
+### Left open, named rather than faked
+
+- **Recalculation after a late incident is not wired.** `reportIncident` records the
+  incident but nothing re-finalizes the affected day or calls the engine's
+  `reconcileStatuses`, so an achievement is never actually tagged
+  `historically_invalidated` in practice. The engine side exists and is tested; the
+  screens read and display the status already. What is missing is the server flow that
+  replays the affected days. `day_results.status_version` and the finalize audit row now
+  record the previous outcome, so that flow can land without a migration after the fact.
+

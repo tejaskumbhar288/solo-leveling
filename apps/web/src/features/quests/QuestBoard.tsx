@@ -6,6 +6,7 @@ import type { BoardView, QuestView } from '@slr/contracts';
 import { get } from '../../lib/api';
 import { Button, Eyebrow, Notice, Panel, Screen } from '../../ui/primitives';
 import { LogSheet } from './LogSheet';
+import { RestConfirmation } from './RestConfirmation';
 import { boardKey, useBoardCommand } from './useBoard';
 import './quests.css';
 
@@ -31,6 +32,7 @@ export function QuestBoard() {
   });
 
   const [sheet, setSheet] = useState<string | null>(null);
+  const [confirmRest, setConfirmRest] = useState(false);
   const declareRest = useBoardCommand('declareRest', day ?? '');
 
   if (status.isPending || board.isPending) {
@@ -103,7 +105,7 @@ export function QuestBoard() {
           <Button
             variant="ghost"
             disabled={!b.rest.declarable || declareRest.isPending}
-            onClick={() => declareRest.mutate({ body: {}, params: { date: b.day } })}
+            onClick={() => setConfirmRest(true)}
           >
             DECLARE REST
           </Button>
@@ -115,6 +117,19 @@ export function QuestBoard() {
           {(declareRest.error as { problem?: { detail?: string; title?: string } })?.problem?.detail
             ?? 'That rest day is not available.'}
         </Notice>
+      ) : null}
+
+      {confirmRest ? (
+        <RestConfirmation
+          remaining={b.rest.remainingThisWeek}
+          isTradingDay={b.dayType === 'trading'}
+          pending={declareRest.isPending}
+          onCancel={() => setConfirmRest(false)}
+          onConfirm={() => {
+            setConfirmRest(false);
+            declareRest.mutate({ body: {}, params: { date: b.day } });
+          }}
+        />
       ) : null}
 
       {sheet && sheet !== 'session' ? (

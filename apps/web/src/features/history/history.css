@@ -1,0 +1,49 @@
+/* History: the month list and one day in full. */
+
+.slr-hist__months {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gap);
+}
+.slr-hist__step {
+  min-width: var(--tap); min-height: var(--tap);
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line-quiet); border-radius: var(--r);
+  text-decoration: none; font-size: var(--fs-title);
+}
+.slr-hist__month {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-title-sm); letter-spacing: var(--ls-title);
+}
+
+.slr-hist__row {
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  padding: var(--gap-md) 0; text-decoration: none; color: inherit;
+  border-bottom: 1px solid var(--line-quiet-soft);
+}
+.slr-hist__row:last-child { border-bottom: none; }
+.slr-hist__rowhead { display: flex; justify-content: space-between; gap: var(--gap); align-items: baseline; }
+.slr-hist__day { font-size: var(--fs-body); }
+.slr-hist__xp { font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-small); color: var(--text-bright); }
+.slr-hist__xp--open { color: var(--text-muted); font-weight: 400; }
+.slr-hist__tags { font-size: var(--fs-tiny); color: var(--text-muted); }
+
+.slr-hist__back { display: flex; align-items: center; gap: var(--gap-lg); }
+.slr-hist__backlink {
+  min-width: var(--tap); min-height: var(--tap);
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line-quiet); border-radius: var(--r);
+  text-decoration: none; font-size: var(--fs-title);
+}
+.slr-hist__h1 {
+  margin: 2px 0 0; font-family: var(--font-display); font-weight: 700;
+  font-size: var(--fs-h3); letter-spacing: var(--ls-title);
+}
+
+.slr-hist__amended { margin: 0; font-size: var(--fs-small); color: var(--warn-text); line-height: 1.45; }
+
+.slr-hist__tiers { display: flex; flex-wrap: wrap; gap: var(--gap-xs); }
+.slr-hist__tier {
+  font-family: var(--font-mono); font-size: var(--fs-tiny); padding: 3px 7px;
+  border-radius: var(--r-sm); border: 1px solid var(--line-quiet); color: var(--text-muted);
+}
+.slr-hist__tier--t2 { border-color: var(--line-strong); color: var(--text); }
+.slr-hist__tier--t3 { border-color: var(--accent); color: var(--text-bright); }

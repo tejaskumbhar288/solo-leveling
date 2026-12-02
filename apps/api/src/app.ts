@@ -28,6 +28,9 @@ import {
   buildAchievements, buildAnalysis, buildChallenges, buildLedger, buildMonthly,
 } from './services/reports';
 import {
+  buildDay, buildHistory, buildNotifications, markSeen, subscribePush,
+} from './services/history';
+import {
   buildSettings, equipTitle, guardApprovedDollarSl, setGeneral, setHolidays, setQuestTargets,
   setRestPolicy, setRules, setSchedule, setStrengthBaselines,
 } from './services/settings';
@@ -554,6 +557,54 @@ export function createApp(cfg: AppConfig) {
       ...(q.currency ? { currency: q.currency } : {}),
       ...(q.attribute ? { attribute: q.attribute } : {}),
     }));
+  });
+
+  // ---- history and the notification feed (board 11, D29)
+  app.get('/days/:date', async (c) => {
+    const { userId } = c.get('principal');
+    await prepare(cfg.db, userId, c.get('nowMs'));
+    return c.json(await buildDay(cfg.db, userId, parseDay(c.req.param('date') ?? '')));
+  });
+
+  app.get('/history', async (c) => {
+    const { userId } = c.get('principal');
+    const { today } = await prepare(cfg.db, userId, c.get('nowMs'));
+    const q = parse(QUERIES.history.query, { month: c.req.query('month') ?? today.slice(0, 7) });
+    return c.json(await buildHistory(cfg.db, userId, q.month));
+  });
+
+  app.get('/notifications', async (c) => {
+    const { userId } = c.get('principal');
+    // Reading the feed finalizes first: the windows a Hunter is owed for yesterday
+    // should be waiting the moment the app opens, not a refresh later.
+    await prepare(cfg.db, userId, c.get('nowMs'));
+    const q = parse(QUERIES.notifications.query, {
+      ...(c.req.query('unseen') ? { unseen: c.req.query('unseen') } : {}),
+    });
+    return c.json(await buildNotifications(cfg.db, userId, q.unseen === true));
+  });
+
+  app.post('/notifications/:id/seen', async (c) => {
+    const { userId } = c.get('principal');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const nowMs = c.get('nowMs');
+    const id = c.req.param('id') ?? '';
+    await withIdempotency(cfg.db, userId, key, `POST /notifications/${id}/seen`, async (trx) => {
+      await markSeen(trx, userId, id, nowMs);
+      return { ok: true };
+    });
+    return c.json({ ok: true });
+  });
+
+  app.post('/push-subscriptions', async (c) => {
+    const { userId } = c.get('principal');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = parse(COMMANDS.subscribePush.body, await c.req.json().catch(() => ({})));
+    await withIdempotency(cfg.db, userId, key, 'POST /push-subscriptions', async (trx) => {
+      await subscribePush(trx, userId, body.endpoint, body.keys);
+      return { ok: true };
+    });
+    return c.json({ ok: true });
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

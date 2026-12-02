@@ -141,3 +141,12 @@
   letter-spacing: var(--ls-title);
 }
 
+
+/* The rest-day confirmation sheet reuses the System-window shell (features/system). */
+.slr-rest__points {
+  margin: 0; padding-left: 18px; text-align: left;
+  display: flex; flex-direction: column; gap: var(--gap-xs);
+  font-size: var(--fs-small); color: var(--text-soft); line-height: 1.5;
+}
+.slr-rest__actions { width: 100%; display: flex; gap: var(--gap); }
+.slr-rest__actions .slr-btn { flex: 1; }

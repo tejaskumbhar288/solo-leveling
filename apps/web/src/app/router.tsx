@@ -5,12 +5,15 @@ import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/re
 import { lazy } from 'react';
 import { TabBar } from './TabBar';
 import { Pending } from './Pending';
+import { SystemWindows } from '../features/system/SystemWindows';
 
 const rootRoute = createRootRoute({
   component: () => (
     <>
       <Outlet />
       <TabBar />
+      {/* Board 11: the windows sit over whatever screen is open. */}
+      <SystemWindows />
     </>
   ),
 });
@@ -45,6 +48,10 @@ const ReportsScreen = lazy(() =>
   import('../features/reports/ReportsScreen').then((m) => ({ default: m.ReportsScreen })));
 const SystemAnalysis = lazy(() =>
   import('../features/reports/SystemAnalysis').then((m) => ({ default: m.SystemAnalysis })));
+const HistoryScreen = lazy(() =>
+  import('../features/history/HistoryScreen').then((m) => ({ default: m.HistoryScreen })));
+const DayScreen = lazy(() =>
+  import('../features/history/HistoryScreen').then((m) => ({ default: m.DayScreen })));
 const MonthlyReport = lazy(() =>
   import('../features/reports/MonthlyReport').then((m) => ({ default: m.MonthlyReport })));
 
@@ -72,6 +79,16 @@ const weeklyReviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '
 const analysisRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports/analysis', component: SystemAnalysis });
 const monthlyRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reports/monthly/$month', component: MonthlyReport });
 
+// History hangs off the Reports tab: a month of days, and one day in full.
+const historyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/history',
+  component: HistoryScreen,
+  validateSearch: (raw: Record<string, unknown>): { month?: string } =>
+    (typeof raw.month === 'string' && /^\d{4}-\d{2}$/.test(raw.month) ? { month: raw.month } : {}),
+});
+const dayRoute = createRoute({ getParentRoute: () => rootRoute, path: '/history/$date', component: DayScreen });
+
 // ---------- Profile tab ----------
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: '/profile', component: ProfileScreen });
 
@@ -79,7 +96,7 @@ export const routeTree = rootRoute.addChildren([
   statusRoute, attributeRoute,
   questsRoute, logSheetRoute,
   disciplineRoute, tradeRoute, noTradeRoute, incidentRoute, progressionRoute, scalingRoute,
-  reportsRoute, weeklyReviewRoute, analysisRoute, monthlyRoute,
+  reportsRoute, weeklyReviewRoute, analysisRoute, monthlyRoute, historyRoute, dayRoute,
   profileRoute,
 ]);
 

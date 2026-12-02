@@ -1,4 +1,4 @@
-// Kysely types for the tables in supabase/migrations. Hand-written rather than generated,
+// Kysely types for the tables in db/migrations. Hand-written rather than generated,
 // so the compiler catches a drift against the migration during review.
 import type { ColumnType, Generated } from 'kysely';
 

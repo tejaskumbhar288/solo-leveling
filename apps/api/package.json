@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@slr/contracts": "workspace:*",
     "@slr/engine": "workspace:*",
     "hono": "^4.10.0",
@@ -17,10 +18,12 @@
     "pg": "^8.16.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@hono/node-server": "^2.1.11",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "typescript": "^5.8.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "wrangler": "^4.170.0"
   }
 }

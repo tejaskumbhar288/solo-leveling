@@ -1,24 +1,36 @@
-// Kysely over node-postgres (ADR: one query builder, no ORM).
+// Kysely over Postgres (ADR: one query builder, no ORM).
 //
-// The API connects with a role that can write. The anon/authenticated roles the browser
-// uses have SELECT policies only, so every write in the product goes through here
-// (Stage 5 section 11). The service-role key therefore lives only in this process.
+// Split in three on purpose. This file holds everything both runtimes share; the
+// driver itself lives in db-node.ts or db-edge.ts, so that importing one never drags
+// the other's dependency into the bundle. A Worker that pulled in node-postgres would
+// not build, and a test that pulled in a WebSocket driver would be testing the wrong
+// thing.
+//
+// The API is the only thing that connects to the database at all. There is no
+// client-facing SQL layer, so the connection string is simply a server secret and
+// every write in the product goes through this process.
 import { Kysely, PostgresDialect, sql } from 'kysely';
-import pg from 'pg';
 import type { Database } from './schema';
 
 export type Db = Kysely<Database>;
 
-/** Postgres returns bigint and numeric as strings. Money is cents, so parse it as a number
- *  only where the value is known to be small; ledger amounts are plain integers. */
-pg.types.setTypeParser(pg.types.builtins.INT8, (v) => v);
-// A DATE must stay the literal 'YYYY-MM-DD'; letting pg build a Date would shift the day.
-pg.types.setTypeParser(pg.types.builtins.DATE, (v) => v);
+/**
+ * Postgres hands back bigint and date as strings, and both must stay strings: a
+ * bigint past 2^53 loses precision as a number, and letting a driver build a Date
+ * from a DATE shifts the day in any timezone east of UTC — which is the only
+ * timezone this app cares about.
+ */
+export function applyTypeParsers(types: {
+  setTypeParser: (oid: number, fn: (v: string) => unknown) => void;
+  builtins: { INT8: number; DATE: number };
+}): void {
+  types.setTypeParser(types.builtins.INT8, (v) => v);
+  types.setTypeParser(types.builtins.DATE, (v) => v);
+}
 
-export function createDb(connectionString: string, max = 5): Db {
-  return new Kysely<Database>({
-    dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString, max }) }),
-  });
+/** Both drivers expose a pg-compatible Pool, so the dialect is built the same way. */
+export function kyselyFrom(pool: unknown): Db {
+  return new Kysely<Database>({ dialect: new PostgresDialect({ pool: pool as never }) });
 }
 
 export const centsOf = (v: string | number | null | undefined): number | null =>

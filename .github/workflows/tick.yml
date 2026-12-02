@@ -1,0 +1,54 @@
+name: tick
+
+# The scheduled job set (Stage 5 section 10): day finalization past the 03:00 reset,
+# the monthly freeze, limit-raise confirmations and reminders.
+#
+# This used to be pg_cron calling pg_net inside the database. Neon supports neither —
+# pg_net is not available at all, and Neon's own docs say pg_cron "runs only while the
+# compute is active, so it needs scale to zero disabled", which the Free plan cannot
+# do. The schedule now lives in the Worker itself; this is the manual trigger.
+#
+# Every job inside the tick claims its own (job, key) row before running, so a late,
+# early or duplicated run cannot double-credit anything. That property is tested in
+# apps/api/test/jobs.test.ts and is what makes an at-least-once scheduler safe here.
+# Manual only. The real schedule is a Cloudflare Cron Trigger in apps/api/wrangler.toml,
+# because a GitHub schedule is disabled after 60 days of repository inactivity — a
+# silent way for day finalization to stop on an app you are using every day but not
+# committing to. This is the "run it now" button.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    steps:
+      - name: POST /internal/tick
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          TICK_SECRET: ${{ secrets.TICK_SECRET }}
+        run: |
+          set -euo pipefail
+          [ -n "${API_BASE:-}" ] && [ -n "${TICK_SECRET:-}" ] || {
+            echo "::error::API_BASE or TICK_SECRET is not set"; exit 1; }
+          code=$(curl -sS -o /tmp/tick.json -w '%{http_code}' -X POST \
+            -H "x-tick-secret: $TICK_SECRET" \
+            -H 'content-type: application/json' \
+            --max-time 60 \
+            "$API_BASE/v1/internal/tick")
+          cat /tmp/tick.json; echo
+          [ "$code" = "200" ] || { echo "::error::tick answered $code"; exit 1; }
+          # The endpoint answers 200 even when an individual job failed, because the
+          # tick itself worked and retrying the whole thing would not help. The
+          # failures are in the body and in job_runs, so surface them here.
+          node -e '
+            const r = require("/tmp/tick.json");
+            if ((r.problems ?? []).length) {
+              console.log("::warning::" + r.problems.length + " job(s) failed: " + JSON.stringify(r.problems));
+            }
+            console.log((r.ran ?? []).length + " job(s) ran");
+          '

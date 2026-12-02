@@ -1,9 +1,9 @@
 name: deploy
 
-# Three things have to move together, in this order: the schema, then the API that
-# speaks to it, then the app that calls the API. Migrations first means the API is
-# never newer than its tables; the app last means a phone never calls an endpoint that
-# is not there yet.
+# Three things move together, in this order: the schema, then the API that speaks to
+# it, then the app that calls the API. Migrations first means the API is never newer
+# than its tables; the app last means a phone never calls an endpoint that is not
+# there yet.
 on:
   push:
     branches: [main]
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: migrations, edge function, pages
+    name: migrations, worker, pages
     runs-on: ubuntu-latest
     # Until the operator has set the secrets this is a no-op rather than a red cross.
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
@@ -31,48 +31,51 @@ jobs:
 
       - name: Check every secret is present before anything is changed
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_API_BASE: ${{ secrets.VITE_API_BASE }}
         run: |
           set -euo pipefail
           missing=
-          for n in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD \
-                   CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
+          for n in DATABASE_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_API_BASE; do
             [ -n "${!n:-}" ] || missing="$missing $n"
           done
           if [ -n "$missing" ]; then echo "::error::missing secret(s):$missing"; exit 1; fi
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
       - name: Apply migrations
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase db push --linked --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          # Neon's pooled connection string. psql applies the same files the test
+          # harness does, in the same order, so there is no second source of truth.
+          PGSSLMODE: require
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          for f in db/migrations/*.sql; do
+            echo "-- $f"
+            psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f "$f"
+          done
 
-      - name: Deploy the API edge function
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy api --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+      - name: Deploy the Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/api
+          # Secrets are set once with `wrangler secret put`; a deploy keeps them.
+          command: deploy
 
       - name: Build the web app
         env:
-          # Only VITE_ values are compiled in, and neither of these is a secret: the
-          # anon key is public and every table is behind RLS. The service-role key and
-          # the VAPID private key are set with `supabase secrets set`, never here.
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Only VITE_ values are compiled in, and neither is a secret: one is where
+          # the API lives, the other is a public key. The passphrase hash, the JWT
+          # secret and the database URL are Worker secrets and never appear here.
+          VITE_API_BASE: ${{ secrets.VITE_API_BASE }}
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
         run: pnpm --filter @slr/web build
-        # The build runs scan-bundle.mjs, which decodes every JWT in the served files
-        # and refuses any role but "anon", plus any PEM key. A deploy cannot ship one.
+        # The build runs scan-bundle.mjs, which refuses any private key or non-anon
+        # JWT in the served files. A deploy cannot ship one.
 
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
@@ -83,14 +86,14 @@ jobs:
 
       - name: Check the deployed API answers
         env:
-          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          API_BASE: ${{ secrets.VITE_API_BASE }}
         run: |
           set -euo pipefail
           # /health needs no auth and reads a table the migrations create, so a 200
-          # here means the function is up AND its schema is there. It answers 503, not
+          # here means the Worker is up AND its schema is there. It answers 503, not
           # 200 with a flag, so this check fails on the status code.
           for i in 1 2 3 4 5; do
-            code=$(curl -s -o /tmp/health -w '%{http_code}' "$URL/functions/v1/api/health" || true)
+            code=$(curl -s -o /tmp/health -w '%{http_code}' "$API_BASE/v1/health" || true)
             [ "$code" = "200" ] && { cat /tmp/health; echo; exit 0; }
             echo "attempt $i: $code"
             sleep 6

@@ -288,3 +288,51 @@ Nothing further can be built for these; they are accounts and personal data.
 
 Once 1–4 exist: run `scripts/restore-drill.sh` against the first real backup. It is
 the only part of the backup path that cannot be proven without them.
+
+## Moved off Supabase to Neon (2026-12-02)
+
+Asked for by the operator. Neon's terms decided the shape of it: no Mumbai region
+(Singapore is nearest), `pg_net` not available at all, and `pg_cron` only runs while
+the compute is up, which the free plan cannot keep. Against that, Neon's scale-to-zero
+resumes automatically in a few hundred milliseconds, where a paused Supabase free
+project needs a manual restore from the dashboard.
+
+- [x] **Sign-in is one passphrase.** PBKDF2-SHA256 at 600,000 iterations, constant-time
+  compare, WebCrypto only so the same code runs on Node, Deno and Workers. The API
+  signs its own HS256 token; there is no auth vendor at either end.
+  - An unset hash refuses everyone, not everyone: a deployment that forgot the secret
+    must be locked, not open.
+  - The token lasts a year. The cost of a short one is being thrown out mid-log on a
+    bad connection, which is the thing the offline design exists to prevent.
+  - The user id is derived from the address (SHA-256 shaped as a v5 UUID), not stored,
+    so a restored backup still belongs to someone.
+  - `@supabase/auth-js` left the bundle: **174.8 KB → 150.2 KB**.
+- [x] **The schema runs on any Postgres.** `db/migrations/20261130000000_auth_shim.sql`
+  creates `auth.uid()` only where the platform has not, so the same migrations apply
+  on Supabase, Neon, a laptop and the test harness. The stub that used to live only in
+  `run.sh` is gone — a shim that existed only in the test script was a way for the two
+  to drift.
+  - RLS is kept but is no longer load-bearing. It guarded against Supabase's
+    auto-generated REST API exposing tables to the browser's anon key; there is no
+    such API now, and only this one process connects.
+- [x] **The scheduler moved out of the database.** A Cloudflare Cron Trigger in
+  `apps/api/wrangler.toml` calls `tick()` directly every 15 minutes, so the tick secret
+  never travels over the network. `.github/workflows/tick.yml` is kept as a manual
+  "run it now" button only — a GitHub *schedule* is disabled after 60 days of
+  repository inactivity, which is a silent way for day finalization to stop on an app
+  you use daily but do not commit to.
+  - Safe because every job claims its own `(job, key)` row before running, so a late,
+    early or duplicated trigger cannot double-credit. Tested in `jobs.test.ts`.
+- [x] **The API runs on Cloudflare Workers.** `apps/api/worker/index.ts`; 336 KB
+  gzipped against a 3 MB limit. The driver is split three ways (`db.ts` shared,
+  `db-node.ts`, `db-edge.ts`) so importing one never drags the other's dependency into
+  the bundle — a Worker carrying node-postgres would not build.
+- [x] `supabase/` is now `db/`. Keeping the name would have been actively misleading.
+- [x] Deploy, backup and the runbook rewritten for the new stack.
+
+### What the move cost
+
+- **Singapore, not Mumbai.** ~40–60 ms from Bangalore against ~15–25 ms, and the
+  region cannot be changed after the project is created. Largely masked by the offline
+  outbox, since writes are optimistic — but it is a real regression and worth
+  re-measuring on the phone.

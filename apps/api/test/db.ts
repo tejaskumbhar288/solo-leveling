@@ -5,7 +5,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SignJWT } from 'jose';
 import { sql } from 'kysely';
-import { createDb, type Db } from '../src/lib/db';
+import { createDb } from '../src/lib/db-node';
+import type { Db } from '../src/lib/db';
 
 export const DB_NAME = process.env.SLR_TEST_DB ?? 'slr_api_test';
 // Connect over the Unix socket so the local peer authentication psql uses applies here
@@ -30,7 +31,7 @@ export function resetDatabase(): void {
       select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create table auth.users (id uuid primary key, email text);
   `);
-  const dir = resolve(process.cwd(), '../../supabase/migrations');
+  const dir = resolve(process.cwd(), '../../db/migrations');
   for (const f of readdirSync(dir).sort()) {
     psql([DB_NAME, '-f', join(dir, f)]);
   }

@@ -79,10 +79,10 @@ describe('secrets never reach the browser', () => {
     expect(() => assertNoServerSecrets({ VITE_API_BASE: 'https://api.example.com/api' })).not.toThrow();
     // The guard grew with the stack: a database URL or the sign-in hash behind a
     // VITE_ prefix would ship to every visitor just as surely as a service-role key.
-    for (const key of ['VITE_AUTH_PASSPHRASE_HASH', 'VITE_SUPABASE_JWT_SECRET', 'VITE_DATABASE_URL']) {
+    for (const key of ['VITE_AUTH_PASSPHRASE_HASH', 'VITE_JWT_SECRET', 'VITE_DATABASE_URL']) {
       expect(() => assertNoServerSecrets({ [key]: 'leak' })).toThrow();
     }
-    expect(() => assertNoServerSecrets({ VITE_SUPABASE_SERVICE_ROLE_KEY: 'leak' }))
+    expect(() => assertNoServerSecrets({ VITE_TICK_SECRET: 'leak' }))
       .toThrow(/must never be exposed/);
     expect(() => assertNoServerSecrets({ VITE_TICK_SECRET: 'leak' })).toThrow();
     expect(() => assertNoServerSecrets({ VITE_VAPID_PRIVATE_KEY: 'leak' })).toThrow();

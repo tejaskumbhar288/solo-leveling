@@ -52,7 +52,6 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
           const seg = (name: string) => id.includes(`/${name}/`) || id.includes(`/${name}@`);
-          if (id.includes('/@supabase/')) return 'supabase';
           if (id.includes('/@tanstack/')) return 'tanstack';
           if (seg('react') || seg('react-dom') || seg('scheduler')) return 'react';
           if (seg('zod')) return 'zod';

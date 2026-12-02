@@ -1,4 +1,4 @@
--- Local development seed. Runs on `supabase start` / `supabase db reset`.
+-- Local development seed, applied by hand against a scratch database.
 -- NEVER run against production: production gets its one user by invite, and the
 -- allowlist row is inserted by hand with the real address.
 --
@@ -13,7 +13,7 @@ begin
   insert into allowed_emails (email, note) values (dev_email, 'local development')
   on conflict (email) do nothing;
 
-  -- auth.users exists only under `supabase start`.
+  -- A real auth.users (rather than the shim's empty stand-in) only exists on Supabase.
   if to_regclass('auth.users') is not null then
     execute format($f$
       insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at,

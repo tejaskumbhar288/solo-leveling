@@ -1,0 +1,18 @@
+name = "slr-api"
+main = "worker/index.ts"
+compatibility_date = "2026-12-02"
+# nodejs_compat is what lets Neon's driver and jose run unchanged on Workers.
+compatibility_flags = ["nodejs_compat"]
+
+# Every 15 minutes. The jobs inside each claim their own (job, key) row before they
+# run, so a late, early or duplicated trigger cannot double-credit anything — which is
+# what makes an at-least-once scheduler safe here. See apps/api/test/jobs.test.ts.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[observability]
+enabled = true
+
+# Secrets are set with `wrangler secret put`, never here:
+#   DATABASE_URL  JWT_SECRET  AUTH_PASSPHRASE_HASH  ALLOWED_EMAIL  TICK_SECRET
+#   VAPID_PUBLIC_KEY  VAPID_PRIVATE_KEY  VAPID_SUBJECT

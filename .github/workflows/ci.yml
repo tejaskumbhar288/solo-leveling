@@ -64,7 +64,7 @@ jobs:
       - name: Install psql 16
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Apply migrations and run the integrity tests
-        run: bash supabase/tests/run.sh
+        run: bash db/tests/run.sh
 
   e2e:
     name: Playwright at 390 x 844

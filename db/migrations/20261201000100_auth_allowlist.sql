@@ -25,8 +25,11 @@ begin
   return new;
 end $$;
 
--- Attach to auth.users where it exists (supabase start / a real project). A bare Postgres
--- used by supabase/tests/run.sh has no auth schema, so the trigger is simply skipped there.
+-- Attach to auth.users where it exists. On Neon and on a plain Postgres the table is
+-- the empty stand-in from 20261130000000_auth_shim.sql and nothing ever inserts into
+-- it, so this trigger never fires. That is fine: there is no sign-up path through the
+-- database at all now. The allowlist is checked by the API on EVERY request, which is
+-- the check that actually counts.
 do $$ begin
   if to_regclass('auth.users') is not null then
     execute 'drop trigger if exists enforce_email_allowlist on auth.users';

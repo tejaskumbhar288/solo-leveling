@@ -2,7 +2,7 @@
 import { serve } from '@hono/node-server';
 import { SignJWT } from 'jose';
 import { createApp } from '../src/app.ts';
-import { createDb } from '../src/lib/db.ts';
+import { createDb } from '../src/lib/db-node.ts';
 
 const CONN = process.env.SLR_CONN;
 const JWT_SECRET = 'test-secret-at-least-32-bytes-long-ok';

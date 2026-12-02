@@ -6,15 +6,19 @@ import { BASE_PATH } from '@slr/contracts';
 // one thing: where the API is. No project URL, no anon key, no auth vendor.
 const raw = (import.meta.env as Record<string, string | undefined>).VITE_API_BASE?.trim() ?? '';
 
-// `apiBase` is an ORIGIN and nothing more. The client appends BASE_PATH ('/api/v1')
-// itself, so a value ending in /api produces /api/api/v1/... — which is exactly the
-// mistake that shipped once: sign-in worked (it built its URL differently) while every
-// query 404'd, and the screen blamed the network. Fail loudly instead.
-if (/\/api(\/v\d+)?\/?$/.test(raw)) {
-  throw new Error(
+// `apiBase` is an ORIGIN and nothing more: the client appends BASE_PATH ('/api/v1')
+// itself, so a value ending in /api produces /api/api/v1/... That shipped once —
+// sign-in worked (it built its URL differently) while every query 404'd, and the
+// screen blamed the network.
+//
+// Strip it rather than throw. A path here is never meaningful, so removing it is
+// always the right reading, and a white screen helps nobody who has the value wrong
+// in a dashboard they have to go and edit. The warning says what to clean up.
+const stripped = raw.replace(/\/api(\/v\d+)?\/?$/, '');
+if (stripped !== raw) {
+  console.warn(
     `VITE_API_BASE is "${raw}", but it must be an origin with no path — the client adds `
-    + `${BASE_PATH} itself. Leave it unset for same-origin (how the deployed app runs), `
-    + `or set an origin like http://localhost:8787.`,
+    + `${BASE_PATH} itself. Using "${stripped}". Unset it for same origin.`,
   );
 }
 
@@ -24,7 +28,7 @@ export const env = {
    * the deployed app runs: Vercel routes /api/* to the API service on the same host, so
    * every preview deployment talks to its own API rather than production's.
    */
-  get apiBase() { return raw.replace(/\/$/, ''); },
+  get apiBase() { return stripped.replace(/\/$/, ''); },
   get vapidPublicKey() { return (import.meta.env as Record<string, string | undefined>).VITE_VAPID_PUBLIC_KEY ?? null; },
 };
 

@@ -31,23 +31,27 @@ describe('every request is built from the same two pieces', () => {
   });
 });
 
-describe('a mis-set VITE_API_BASE fails loudly rather than 404ing', () => {
-  // The guard lives at module scope so it runs once at start-up, which is why this
-  // reads the source: importing it twice with different values is not possible.
+describe('a mis-set VITE_API_BASE corrects itself rather than 404ing', () => {
+  // The normalisation runs once at module scope, which is why this reads the source:
+  // importing it twice with different values is not possible.
   const env = src('src/lib/env.ts');
+  const strip = (v: string) => v.replace(/\/api(\/v\d+)?\/?$/, '');
 
-  it('rejects a value that already carries the API path', () => {
-    const guard = env.match(/\/\\\/api\(\\\/v\\d\+\)\?\\\/\?\$\//);
-    expect(guard, 'env.ts must still guard against a pathful VITE_API_BASE').not.toBeNull();
-    const re = /\/api(\/v\d+)?\/?$/;
-    // The exact values that broke it, and the shapes next to them.
-    for (const bad of ['/api', '/api/', '/api/v1', 'https://x.vercel.app/api',
-      'https://x.vercel.app/api/v1/']) {
-      expect(re.test(bad), `${bad} should be rejected`).toBe(true);
-    }
-    for (const ok of ['', 'http://localhost:8787', 'https://x.vercel.app',
-      'https://rapid-api.example.com']) {
-      expect(re.test(ok), `${ok} should be accepted`).toBe(false);
+  it('still normalises, and warns rather than throwing', () => {
+    expect(env).toContain("replace(/\\/api(\\/v\\d+)?\\/?$/, '')");
+    expect(env).toContain('console.warn');
+    // A throw here is a white screen on a value the user fixes in a dashboard.
+    expect(env).not.toMatch(/throw new Error\(\s*`VITE_API_BASE/);
+  });
+
+  it('strips the path off the exact values that broke it, and leaves origins alone', () => {
+    expect(strip('/api')).toBe('');
+    expect(strip('/api/')).toBe('');
+    expect(strip('/api/v1')).toBe('');
+    expect(strip('https://x.vercel.app/api')).toBe('https://x.vercel.app');
+    expect(strip('https://x.vercel.app/api/v1/')).toBe('https://x.vercel.app');
+    for (const ok of ['', 'http://localhost:8787', 'https://x.vercel.app']) {
+      expect(strip(ok)).toBe(ok);
     }
   });
 

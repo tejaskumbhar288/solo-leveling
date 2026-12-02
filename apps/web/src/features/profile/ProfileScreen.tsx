@@ -12,6 +12,7 @@ import type { QuestTargets, RuleInput, SettingsView, StatusView } from '@slr/con
 import { get } from '../../lib/api';
 import { Button, Eyebrow, Notice, Panel, PanelTitle, RankBadge, Screen } from '../../ui/primitives';
 import { DAY_LETTERS, dollars, problemDetail, toCents, useLimitCommand, useSettings, useSettingsCommand } from './useSettings';
+import { DataPanel } from './DataPanel';
 import './profile.css';
 
 export function ProfileScreen() {
@@ -67,6 +68,7 @@ export function ProfileScreen() {
       <RulePanel s={s} />
       <RemindersPanel s={s} />
       <HolidayPanel s={s} />
+      <DataPanel />
     </Screen>
   );
 }

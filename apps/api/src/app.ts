@@ -32,6 +32,7 @@ import {
 } from './services/history';
 import { recalculateFrom } from './services/recalculate';
 import { tick } from './services/jobs';
+import { exportAll, importAll, toCsv } from './services/transfer';
 import {
   buildSettings, equipTitle, guardApprovedDollarSl, setGeneral, setHolidays, setQuestTargets,
   setRestPolicy, setRules, setSchedule, setStrengthBaselines,
@@ -616,6 +617,40 @@ export function createApp(cfg: AppConfig) {
       return { ok: true };
     });
     return c.json({ ok: true });
+  });
+
+  // ---- export and import (FR-30, NFR-08)
+  app.get('/export', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    await prepare(cfg.db, userId, nowMs);
+    const bundle = await exportAll(cfg.db, userId, nowMs);
+
+    const table = c.req.query('table');
+    if (table) {
+      if (!(table in bundle.tables)) fail('NOT_FOUND', `no table ${table} in the export`);
+      return new Response(toCsv(bundle.tables[table] ?? []), {
+        headers: {
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': `attachment; filename="slr-${table}-${bundle.exportedAt.slice(0, 10)}.csv"`,
+        },
+      });
+    }
+    return new Response(JSON.stringify(bundle, null, 2), {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'content-disposition': `attachment; filename="slr-export-${bundle.exportedAt.slice(0, 10)}.json"`,
+      },
+    });
+  });
+
+  app.post('/import', async (c) => {
+    const { userId } = c.get('principal');
+    const key = requireIdempotencyKey(c.req.header('idempotency-key'));
+    const body = await c.req.json().catch(() => null);
+    const r = await withIdempotency(cfg.db, userId, key, 'POST /import', async (trx) =>
+      importAll(trx, userId, body));
+    return c.json(r.body);
   });
 
   app.get('/health', (c) => c.json({ ok: true }));

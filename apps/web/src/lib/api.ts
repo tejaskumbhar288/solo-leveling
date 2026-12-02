@@ -58,6 +58,32 @@ async function request(method: string, path: string, body?: unknown, idempotency
   return json;
 }
 
+/**
+ * A file the Hunter saves, rather than data the app renders: the export (FR-30).
+ * It skips the schema validation on purpose — the bundle's shape is the database's,
+ * and the browser only has to hand the bytes to the Hunter.
+ */
+export async function download(path: string): Promise<{ blob: Blob; filename: string }> {
+  const token = await getToken();
+  const headers: Record<string, string> = {};
+  if (token) headers.authorization = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${env.apiBase}${BASE_PATH}${path}`, { headers });
+  } catch {
+    throw new OfflineError();
+  }
+  if (!res.ok) {
+    throw new ApiProblem(
+      { type: 'about:blank', title: 'The export failed', status: res.status, code: 'INTERNAL' },
+      res.status,
+    );
+  }
+  const match = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '');
+  return { blob: await res.blob(), filename: match?.[1] ?? 'slr-export' };
+}
+
 /** A query. The response is validated, so a drifted server is caught in development. */
 export async function get<N extends QueryName>(
   name: N,

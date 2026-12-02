@@ -74,7 +74,16 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
     `app.tick_secret`, which the operator sets once on the project.
   - `reminders` is the one job in the Stage 5 table still unimplemented: it needs VAPID
     keys and a push sender. The subscription endpoint exists.
-- [ ] Remaining commands and read models: export/import
+- [x] Export and import (FR-30, NFR-08): `GET /export` for the whole account as JSON,
+  `GET /export?table=` for one table as CSV, `POST /import` to restore. A "Your data"
+  panel on the Profile screen downloads them and takes a file back.
+  - The import restores into an account with NO history. It refuses to merge two,
+    because merging would mean deciding which of two ledgers is true.
+  - jsonb columns and sequence-backed columns are found from `information_schema`
+    rather than from a list in the code, so the schema cannot drift away from it.
+  - Days go in `open` and are set back to their stored status once their rows are in:
+    the trigger that stops a Hunter editing a settled day must not stop a restore
+    rebuilding one.
 
 ## Phase P3 — daily loop screens
 - [x] Quest Board (boards 4 / 7a / 7b are one screen; the template comes from the day): tier criteria and progress counters from the server, pending XP with the multiplier shown for information, Arise / Return / dormant / non-trading / finalized banners, rest-day row
@@ -108,7 +117,10 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [ ] Reports: weekly, monthly, System Analysis; achievements screen
 - [ ] Offline outbox (Dexie) + sync
 - [ ] Web Push reminders (the subscription endpoint exists; nothing sends yet)
-- [ ] Export / import, nightly backup, restore drill
+- [x] Export / import (see P2)
+- [ ] Nightly backup (GitHub Actions to R2) and an end-to-end restore drill against a
+  dumped and reloaded database. The API-level import is tested; the dump-and-reload
+  drill is not, and the append-only triggers mean it cannot be done through the API.
 - [ ] Playwright E2E at 390×844, visual regression vs Stage 4, accessibility, Lighthouse
 
 ## Assumptions recorded during build

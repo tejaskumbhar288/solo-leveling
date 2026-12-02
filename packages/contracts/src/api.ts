@@ -76,6 +76,8 @@ export const QUERIES = {
   }), LedgerView),
   notifications: query('/notifications', z.object({ unseen: z.stringbool().optional() }), NotificationsView),
   settings: query('/settings', none, SettingsView),
+  /** FR-30. The whole account, or one table as CSV with `?table=`. */
+  export: query('/export', z.object({ table: z.string().optional() }), z.unknown()),
 } as const;
 
 export const COMMANDS = {
@@ -122,6 +124,10 @@ export const COMMANDS = {
   // delivery and data
   markNotificationSeen: cmd('POST', '/notifications/:id/seen', MarkSeen, Ack),
   subscribePush: cmd('POST', '/push-subscriptions', SubscribePush, Ack),
+  /** FR-30. The body is a whole export bundle, so it is validated on the server. */
+  importRestore: cmd('POST', '/import', z.unknown(), z.object({
+    restored: z.record(z.string(), z.int()), total: z.int(),
+  })),
 } as const;
 
 export type Queries = typeof QUERIES;

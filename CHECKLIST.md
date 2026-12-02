@@ -38,7 +38,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] Weekly review pattern detection (5.6, all six patterns, each evidence-gated), System Analysis (section 9, every rule with its documented minimum and "Insufficient data" below it), monthly callouts (D26 / AC-58)
 - [x] Late-incident recalculation (`recalculateFrom`): replays the status track, amends the weeks (original time kept), reconciles achievement validity, and emits D30 cancel / System revert. Plus the corrective recompute (A5), which credits a shortfall and only RECORDS an excess. A property test over 200 random histories asserts the reward track never moves.
 
-## Phase P2 — API (Hono on Supabase Edge Functions) — 110 tests passing
+## Phase P2 — API (Hono on Supabase Edge Functions) — 122 tests passing
 - [x] `apps/api`: Hono app, Kysely schema types, JWT verification + one-address allowlist checked on EVERY request, constant-time tick secret, problem+json error mapping (including the migration's own P0001/P0002/P0003)
 - [x] Idempotency middleware: `command_log` replay, the same key on a different endpoint refused, concurrent duplicate sends resolved
 - [x] Lazy finalization: `prepare()` opens today and yesterday then finalizes every overdue day in date order; verified a 10-day catch-up and that finalizing twice credits nothing twice
@@ -50,6 +50,8 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [x] D32 / D33 in full: an overrun is recorded once and is not a violation; the next session is blocked until the review; trading anyway is ACCEPTED and recorded as a risk-control bypass, because refusing the report would punish honesty
 - [x] `GET /discipline/dashboard` (PRD 5.8): adherence over verified sessions only, violations by rule, the risk panel, a three-week calendar, and the Discipline-vs-outcome matrix that appears only once P&L is logged
 - [x] Weekly Hunter Review (5.6): `GET /weekly-reviews/:week` with items 1–5 computed from the week's facts, the four-week pattern window, last week's focus and the amendment list; `POST .../submit` which never moves `submitted_at`, so editing cannot pay twice
+- [x] Mastery gates wired to real history (`gatestats.ts`) and into finalization, so an attribute rank can now actually be earned. It was stubbed to "no gate is open", which meant no rank could ever advance past E.
+- [x] `GET /attributes/:code`: all three locks with real progress, the trial state, a zero-filled 30-day AXP trend
 - [ ] Remaining commands and read models: scaling, reports, settings, notifications, export/import, `/internal/tick` job set
 
 ## Phase P3 — daily loop screens

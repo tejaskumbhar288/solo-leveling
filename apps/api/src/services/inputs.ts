@@ -1,9 +1,10 @@
 // Turning stored rows into engine inputs. This module does NO rule evaluation: it only
 // reshapes data, so every rule stays in packages/engine (the non-negotiable in CLAUDE.md).
-import { emptyLogs, isoWeekday } from '@slr/engine';
+import { addDays, emptyLogs, gatesPassed, isoWeekday, trialPassed } from '@slr/engine';
 import type { Attr, DayLogs, LocalDay, Rank, SessionReport, Trade } from '@slr/engine';
 import { centsOf, type Db } from '../lib/db';
 import type { ResolvedConfig } from './config';
+import { aggregateHistory } from './gatestats';
 
 export interface DayInputs {
   logs: DayLogs;
@@ -169,20 +170,26 @@ export async function buildDayInputs(db: Db, userId: string, day: LocalDay, cfg:
 
   const windowStartMs = zoned(day, cfg.day.windowStart, cfg.day.tz);
 
-  // Gates and trials are evaluated in later slices; until then the engine is told nothing
-  // is open, which is the safe direction: a rank can only be held back, never granted.
+  // Gates and trials are evaluated against the history up to AND INCLUDING this day, so a
+  // rank-up lands on the day that earned it rather than the day after.
+  const history = await aggregateHistory(db, userId, day);
+  const auto = {
+    disciplinedRun: history.disciplinedRun,
+    improvementIndexPct: history.improvementIndexPct,
+  };
+
   return {
     logs: foldLogs(logRows as LogRow[]),
     session: foldSession(sessionRow, trades, windowStartMs),
     sundayIsRest: restSunday,
-    gatesPassed: () => false,
-    trialPassed: () => false,
+    gatesPassed: (attr, rank) => gatesPassed(attr, rank, history.gates),
+    trialPassed: (attr, rank) => trialPassed(attr, rank, history.trialAttempts, day, auto),
   };
 }
 
 async function sundayOfWeekIsRest(db: Db, userId: string, day: LocalDay): Promise<boolean> {
   const wd = isoWeekday(day);
-  const sunday = shift(day, 7 - wd);
+  const sunday = addDays(day, 7 - wd);
   const row = await db
     .selectFrom('days').select('is_rest')
     .where('user_id', '=', userId).where('day', '=', sunday)
@@ -190,9 +197,6 @@ async function sundayOfWeekIsRest(db: Db, userId: string, day: LocalDay): Promis
   return row?.is_rest === true;
 }
 
-const shift = (day: LocalDay, n: number): LocalDay =>
-  new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) + n * 86_400_000)
-    .toISOString().slice(0, 10);
 
 function zoned(day: LocalDay, hhmm: string, tz: string): number {
   const [h, m] = hhmm.split(':').map(Number);

@@ -18,6 +18,7 @@ import {
 } from './services/session';
 import { buildDashboard } from './services/dashboard';
 import { buildReview, resolveWeek, submitReview } from './services/review';
+import { buildAttribute } from './services/attribute';
 
 export interface AppConfig extends AuthConfig {
   db: Db;
@@ -82,6 +83,15 @@ export function createApp(cfg: AppConfig) {
     // Lazy catch-up first, so no read ever runs on stale state (Stage 5 section 4 step 3).
     const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
     return c.json(await buildStatus(cfg.db, userId, snapshot, today, nowMs));
+  });
+
+  app.get('/attributes/:code', async (c) => {
+    const { userId } = c.get('principal');
+    const nowMs = c.get('nowMs');
+    const code = (c.req.param('code') ?? '').toUpperCase();
+    if (!['STR', 'COM', 'INT', 'ANA', 'DIS'].includes(code)) fail('NOT_FOUND', `no attribute ${code}`);
+    const { today, snapshot } = await prepare(cfg.db, userId, nowMs);
+    return c.json(await buildAttribute(cfg.db, userId, code as 'STR', snapshot, today));
   });
 
   app.get('/days/:date/board', async (c) => {

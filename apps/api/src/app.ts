@@ -41,6 +41,8 @@ import {
 export interface AppConfig extends AuthConfig {
   db: Db;
   tickSecret: string;
+  /** Secrets the job set needs, e.g. the VAPID keys. Never reaches a response. */
+  env?: Record<string, string | undefined>;
   /** Injected so tests can run on a fixed clock; production passes Date.now. */
   now?: () => number;
 }
@@ -77,7 +79,7 @@ export function createApp(cfg: AppConfig) {
   // no user route accepts that header.
   app.post('/internal/tick', async (c) => {
     verifyTickSecret(c.req.header('x-tick-secret'), cfg.tickSecret);
-    const result = await tick(cfg.db, now());
+    const result = await tick(cfg.db, now(), cfg.env ?? {});
     // 200 even when a job failed: the tick itself worked, and pg_cron retrying the
     // whole thing would not help. The failure is in `job_runs` and in the response.
     return c.json({ ok: result.problems.length === 0, ...result });

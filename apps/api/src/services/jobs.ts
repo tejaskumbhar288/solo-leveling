@@ -16,6 +16,7 @@ import type { LocalDay } from '@slr/engine';
 import type { Db } from '../lib/db';
 import { prepare } from './days';
 import { buildMonthly } from './reports';
+import { sendReminders, vapidFromEnv } from './reminders';
 
 export interface TickResult {
   at: string;
@@ -41,8 +42,11 @@ const finish = (db: Db, job: string, key: string, error?: string) =>
     .set({ status: error ? 'failed' : 'done', finished_at: new Date(), error: error ?? null })
     .where('job', '=', job).where('key', '=', key).execute();
 
-export async function tick(db: Db, nowMs: number): Promise<TickResult> {
+export async function tick(
+  db: Db, nowMs: number, env: Record<string, string | undefined> = {},
+): Promise<TickResult> {
   const users = await db.selectFrom('users').select('id').execute();
+  const vapid = vapidFromEnv(env);
   const out: TickResult = { at: new Date(nowMs).toISOString(), finalized: {}, ran: [], problems: [] };
 
   for (const u of users) {
@@ -57,6 +61,16 @@ export async function tick(db: Db, nowMs: number): Promise<TickResult> {
     }
 
     await run(db, out, 'confirm-limit-raise', u.id, () => readyLimitRaises(db, u.id, nowMs));
+    // Reminders claim their own (job, key) per kind and day, so this outer claim is
+    // just the per-tick guard; the inner ones decide what actually goes out.
+    const kinds = await sendReminders(
+      db, u.id, r.today, nowMs, vapid,
+      (key) => claim(db, 'reminders', key, u.id),
+    );
+    for (const kind of kinds) {
+      await finish(db, 'reminders', `remind:${kind}:${u.id}:${r.today}`);
+      out.ran.push({ job: 'reminders', key: `${kind}:${r.today}`, user: u.id });
+    }
     await run(db, out, 'monthly-report', u.id, () => freezeMonthly(db, u.id, r.today),
       `${u.id}:month:${lastMonth(r.today)}`);
   }

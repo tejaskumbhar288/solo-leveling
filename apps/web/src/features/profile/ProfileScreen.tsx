@@ -13,6 +13,8 @@ import { get } from '../../lib/api';
 import { Button, Eyebrow, Notice, Panel, PanelTitle, RankBadge, Screen } from '../../ui/primitives';
 import { DAY_LETTERS, dollars, problemDetail, toCents, useLimitCommand, useSettings, useSettingsCommand } from './useSettings';
 import { DataPanel } from './DataPanel';
+import { usePush } from './usePush';
+import { env } from '../../lib/env';
 import './profile.css';
 
 export function ProfileScreen() {
@@ -616,6 +618,7 @@ function RemindersPanel({ s }: { s: SettingsView }) {
 
   return (
     <Group title="NOTIFICATIONS" note={s.general.tz}>
+      <PushToggle />
       {REMINDERS.map((r) => (
         <div key={r.key} className="slr-prof__row">
           <span>
@@ -648,6 +651,48 @@ function RemindersPanel({ s }: { s: SettingsView }) {
       </p>
       {error ? <Notice tone="warn" title="Not saved">{error}</Notice> : null}
     </Group>
+  );
+}
+
+/**
+ * Reminders only arrive if this browser is subscribed. Nothing asks on load: an
+ * unprompted permission dialog is the fastest way to lose the permission for good.
+ */
+function PushToggle() {
+  const { state, error, enable, disable } = usePush(env.vapidPublicKey ?? undefined);
+
+  if (state === 'unsupported') {
+    return (
+      <Notice title="Push is not available here">
+        This browser cannot receive push. On iPhone, add the app to the Home Screen
+        first (iOS 16.4 or later). Every message still appears as a System window when
+        you open the app.
+      </Notice>
+    );
+  }
+
+  return (
+    <>
+      <div className="slr-prof__row">
+        <span>
+          Push on this device
+          <br />
+          <span className="slr-prof__help">
+            {state === 'denied'
+              ? 'Blocked in the browser’s own settings; only you can undo that.'
+              : 'Reminders arrive even when the app is closed.'}
+          </span>
+        </span>
+        <Button
+          variant={state === 'on' ? 'ghost' : 'primary'}
+          disabled={state === 'working' || state === 'denied'}
+          onClick={() => void (state === 'on' ? disable() : enable())}
+        >
+          {state === 'working' ? '…' : state === 'on' ? 'TURN OFF' : 'TURN ON'}
+        </Button>
+      </div>
+      {error ? <Notice tone="warn" title="Not turned on">{error}</Notice> : null}
+    </>
   );
 }
 

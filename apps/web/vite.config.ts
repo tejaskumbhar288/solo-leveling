@@ -6,6 +6,11 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // injectManifest rather than generateSW: the worker has to handle `push` and
+      // `notificationclick` itself, which a generated one cannot.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'prompt',          // never swap the app under the user mid-log
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'fonts/*.woff2'],
       manifest: {
@@ -24,18 +29,10 @@ export default defineConfig({
           { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      // API responses are NEVER precached: credited values come from the server, and
+      // TanStack Query owns the offline copy (Stage 5 section 3).
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // API responses are NEVER cached by the service worker: credited values come from
-        // the server, and TanStack Query owns the offline copy (Stage 5 section 3).
-        navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/fonts/'),
-            handler: 'CacheFirst',
-            options: { cacheName: 'fonts', expiration: { maxEntries: 8, maxAgeSeconds: 31_536_000 } },
-          },
-        ],
       },
       devOptions: { enabled: false },
     }),

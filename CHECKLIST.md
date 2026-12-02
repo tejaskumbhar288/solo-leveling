@@ -72,8 +72,7 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
   that a second tick does nothing twice and that lazy catch-up gives the same answer.
   - The cron migration carries NO secret: it reads `app.tick_url` and
     `app.tick_secret`, which the operator sets once on the project.
-  - `reminders` is the one job in the Stage 5 table still unimplemented: it needs VAPID
-    keys and a push sender. The subscription endpoint exists.
+  - `reminders` now sends too (see P7).
 - [x] Export and import (FR-30, NFR-08): `GET /export` for the whole account as JSON,
   `GET /export?table=` for one table as CSV, `POST /import` to restore. A "Your data"
   panel on the Profile screen downloads them and takes a file back.
@@ -116,7 +115,24 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
 - [ ] Scaling screens: progression, assessment, approval, cooling, probation, step-down
 - [ ] Reports: weekly, monthly, System Analysis; achievements screen
 - [ ] Offline outbox (Dexie) + sync
-- [ ] Web Push reminders (the subscription endpoint exists; nothing sends yet)
+- [x] Web Push reminders. VAPID (RFC 8292) and aes128gcm payload encryption (RFC 8291)
+  written against WebCrypto, because the API runs on a Deno edge runtime and a push
+  payload carries the Hunter's own reminders.
+  - The crypto tests do the subscriber's half for real: generate a subscription key
+    pair, encrypt, then DECRYPT with the private half and check the text comes back.
+    Another subscriber's key cannot read it; the VAPID JWT verifies with its own `k`.
+  - A reminder is late rather than silent: a scheduler down from 16:20 to 18:00 still
+    delivers the plan nudge. The day's own 03:00 reset is the cutoff.
+  - Never on a rest day — not being nudged is the point of declaring one — and never on
+    a non-trading day. A dead subscription (404/410) is forgotten, not retried.
+  - Tone is tested: no reminder warns, counts what was missed, or mentions a streak at
+    risk. The session-report one still says honesty keeps the streak.
+  - A custom service worker (`src/sw.ts`, injectManifest) shows the notification and
+    opens the right screen; one reminder of a kind replaces the last rather than
+    stacking four on a lock screen.
+  - `pnpm vapid-keys` prints a fresh pair for the operator's secrets. Nothing is
+    committed: `.env.example` lists `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+    `VAPID_SUBJECT` and the public `VITE_VAPID_PUBLIC_KEY`.
 - [x] Export / import (see P2)
 - [ ] Nightly backup (GitHub Actions to R2) and an end-to-end restore drill against a
   dumped and reloaded database. The API-level import is tested; the dump-and-reload

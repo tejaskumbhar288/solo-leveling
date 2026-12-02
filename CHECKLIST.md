@@ -176,7 +176,29 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
   assets and fonts, `no-cache` on index.html and the service worker (they are how a new
   version reaches the phone), and `nosniff` / `DENY` / `no-referrer` / an empty
   Permissions-Policy on everything.
-- [ ] Visual regression vs the Stage 4 renders
+- [x] Visual regression, 5 screens at 390x844. It does NOT pixel-compare against the
+  Stage 4 canvas renders: those are design boards at a different rasterisation with
+  different placeholder content, and diffing against them would produce noise forever
+  while catching nothing. It holds each screen against its own accepted appearance, so
+  a change to a shared token or block cannot quietly restyle a screen nobody was
+  looking at. The boards stay the reference a human compares against; this is the gate
+  between those reviews.
+  - Tolerance `maxDiffPixelRatio: 0.001`. The countdown is masked (it ticks) and the
+    fixed tab bar is hidden for the shot, because in a stitched full-page image a
+    `position: fixed` bar is painted once over whatever was at that scroll offset —
+    it was permanently hiding two attribute cards in the first baseline.
+  - **The baselines were generated on this Linux machine, not in the CI container.**
+    Playwright names them `-phone-linux`, and ubuntu-latest should match, but if the
+    first CI run disagrees on glyph hinting the fix is to regenerate them there
+    (`pnpm --filter @slr/web e2e --update-snapshots`) and commit the result — not to
+    loosen the tolerance.
+- [x] The E2E fixtures are parsed against the real Zod contracts by
+  `apps/web/test/fixtures.test.ts`. This caught a fault worth recording: the fixture
+  used `code` and `name` on an attribute where `StatusView` says `attribute`, so the
+  Status screen rendered cards with no label and dropped the Discipline panel
+  entirely — and the accessibility suite had been scanning that half-empty screen and
+  reporting it clean. A fixture that cannot be what the server sends is not a fixture;
+  it is a second, wrong implementation of the API.
 
 ## Assumptions recorded during build
 - A1–A7: see Stage 5 document, section "Summary".

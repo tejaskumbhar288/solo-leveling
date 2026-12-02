@@ -12,6 +12,10 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'prompt',          // never swap the app under the user mid-log
+      // 'auto' injects a BLOCKING <script> for registerSW.js, which Lighthouse scored
+      // as render-blocking on both the stylesheet and itself. Registering the worker is
+      // not urgent; first paint is.
+      injectRegister: 'script-defer',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'fonts/*.woff2'],
       manifest: {
         name: 'Solo Leveling RPG',

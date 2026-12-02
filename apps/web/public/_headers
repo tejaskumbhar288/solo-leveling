@@ -1,0 +1,32 @@
+# Cloudflare Pages headers.
+#
+# Hashed asset names mean a file never changes under its own name, so it can be cached
+# for a year. index.html and the service worker must NOT be: they are how a new version
+# reaches the phone at all.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/registerSW.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+
+/*
+  # This app is one person's own record. Nothing here should be framed, sniffed or
+  # handed to a referrer, and no third party is ever loaded.
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin

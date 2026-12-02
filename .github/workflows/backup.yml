@@ -1,0 +1,127 @@
+name: nightly backup
+
+# Stage 5 section 10. 02:00 IST, outside Supabase so a Supabase outage cannot take the
+# backups with it. The dump is encrypted with age BEFORE it leaves the runner, with a
+# public key, so this workflow can create a backup it could never read back.
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 IST
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why this run was started by hand
+        required: false
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    name: encrypted pg_dump to R2
+    runs-on: ubuntu-latest
+    # Without the secrets this is a no-op rather than a daily red cross in the inbox.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.BACKUPS_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install pg_dump 16 and age
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client age
+
+      - name: Check the secrets are present
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          missing=
+          for name in DB_URL AGE_PUBLIC_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+            [ -n "${!name:-}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::missing secret(s):$missing"
+            exit 1
+          fi
+
+      - name: Dump and encrypt
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%d)
+          # --no-owner / --no-acl: the roles on a restored project are not these ones.
+          pg_dump --no-owner --no-acl --format=custom "$DB_URL" > dump.pgcustom
+          # Encrypt to a PUBLIC key. The private half is not on this runner and must
+          # not be: a workflow that can read every backup is a second copy of the data.
+          age --encrypt --recipient "$AGE_PUBLIC_KEY" --output "slr-$stamp.pgcustom.age" dump.pgcustom
+          rm -f dump.pgcustom
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          ls -l "slr-$stamp.pgcustom.age"
+
+      - name: Refuse an empty or suspiciously small dump
+        run: |
+          set -euo pipefail
+          size=$(stat -c%s "slr-$STAMP.pgcustom.age")
+          echo "encrypted dump: $size bytes"
+          # A healthy dump of even an empty schema is far over this. A tiny file means
+          # the dump failed quietly, and uploading it would overwrite nothing but would
+          # make the retention window believe the day was covered.
+          if [ "$size" -lt 4096 ]; then
+            echo "::error::the dump is $size bytes; refusing to upload it"
+            exit 1
+          fi
+
+      - name: Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "slr-$STAMP.pgcustom.age" "s3://$R2_BUCKET/daily/slr-$STAMP.pgcustom.age" \
+            --endpoint-url "$endpoint" --checksum-algorithm CRC32
+          # The 1st of the month is also kept as a monthly copy, which the daily
+          # retention below never touches.
+          if [ "$(date -u +%d)" = "01" ]; then
+            aws s3 cp "slr-$STAMP.pgcustom.age" "s3://$R2_BUCKET/monthly/slr-$STAMP.pgcustom.age" \
+              --endpoint-url "$endpoint" --checksum-algorithm CRC32
+          fi
+
+      - name: Keep 30 daily and 12 monthly copies
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          prune() {
+            local prefix=$1 keep=$2
+            # Newest first, skip the ones being kept, delete the rest. Deleting by name
+            # rather than by age so a clock skew cannot wipe the lot.
+            aws s3 ls "s3://$R2_BUCKET/$prefix/" --endpoint-url "$endpoint" \
+              | awk '{print $4}' | sort -r | tail -n "+$((keep + 1))" \
+              | while read -r name; do
+                  [ -n "$name" ] || continue
+                  echo "removing $prefix/$name"
+                  aws s3 rm "s3://$R2_BUCKET/$prefix/$name" --endpoint-url "$endpoint"
+                done
+          }
+          prune daily 30
+          prune monthly 12
+
+      - name: Say what was kept
+        run: echo "::notice::backup slr-$STAMP.pgcustom.age uploaded; 30 daily and 12 monthly copies retained"

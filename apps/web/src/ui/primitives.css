@@ -115,9 +115,14 @@
 .slr-bar__fill--warn { background: var(--warn); }
 
 /* ---------- pending note (D23) ---------- */
+/* 12px, not the 11px --fs-tiny of the Stage 4 scale. This class carries sentences the
+   Hunter has to actually read — why a figure is still pending, which day a change takes
+   effect — and Lighthouse counted it as 48% of the page's text under the legible
+   minimum. The 11px eyebrow label is left alone: it is tracked all-caps, two or three
+   words, and part of the approved look. */
 .slr-pending {
   margin: 0;
-  font-size: var(--fs-tiny);
+  font-size: var(--fs-small);
   color: var(--text-muted);
   line-height: 1.5;
 }

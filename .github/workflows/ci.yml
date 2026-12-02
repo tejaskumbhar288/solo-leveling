@@ -89,6 +89,83 @@ jobs:
           path: apps/web/playwright-report
           retention-days: 7
 
+  lighthouse:
+    name: Lighthouse budget on a phone
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @slr/web build
+      - name: Serve the built bundle and audit it
+        run: |
+          set -euo pipefail
+          npx --yes serve@14 -s apps/web/dist -l 4173 >/tmp/serve.log 2>&1 &
+          npx --yes wait-on@7 http://127.0.0.1:4173 --timeout 60000
+          # No --preset=desktop: this app is only ever a phone. Lighthouse mobile means
+          # Slow 4G plus a 4x CPU throttle, harsher than the 4G phone NFR-03 describes.
+          npx --yes lighthouse@12 http://127.0.0.1:4173/ \
+            --only-categories=performance,accessibility,best-practices \
+            --chrome-flags='--headless=new --no-sandbox' \
+            --output=json --output=html \
+            --output-path=/tmp/lighthouse \
+            --quiet
+      - name: Enforce the scores and the budget
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const r = JSON.parse(readFileSync("/tmp/lighthouse.report.json", "utf8"));
+            let bad = false;
+            const check = (label, got, limit, unit) => {
+              const line = `${label}: ${got}${unit} (limit ${limit}${unit})`;
+              if (got > limit) { console.log("FAIL " + line); bad = true; } else console.log("ok   " + line); 
+            };
+
+            // NFR-01 and NFR-05. Measured 87-89 on a GitHub-class runner, so the
+            // performance floor is 85: a regression gate, not a leaderboard. What the
+            // app pays is ~2.7s of render delay parsing its own JS, and the lever that
+            // moves it is the first-route size budget in scan-bundle.mjs.
+            for (const [id, floor] of Object.entries({ performance: 85, accessibility: 100, "best-practices": 100 })) {
+              const got = Math.round((r.categories[id]?.score ?? 0) * 100);
+              const line = `${id}: ${got} (floor ${floor})`;
+              if (got < floor) { console.log("FAIL " + line); bad = true; } else console.log("ok   " + line);
+            }
+
+            // Lighthouse 12 no longer emits the performance-budget / timing-budget
+            // audits, so the budget is enforced here from the report itself rather
+            // than from a --budget-path file that silently checks nothing.
+            const kb = (t) => {
+              const row = (r.audits["resource-summary"]?.details?.items ?? []).find((i) => i.resourceType === t);
+              return Math.round((row?.transferSize ?? 0) / 1024);
+            };
+            check("script", kb("script"), 240, " KB");
+            check("font", kb("font"), 120, " KB");
+            check("stylesheet", kb("stylesheet"), 20, " KB");
+            check("total transfer", kb("total"), 420, " KB");
+            const third = (r.audits["resource-summary"]?.details?.items ?? [])
+              .find((i) => i.resourceType === "third-party");
+            check("third-party requests", third?.requestCount ?? 0, 0, "");
+
+            const ms = (id) => Math.round(r.audits[id]?.numericValue ?? 0);
+            check("first-contentful-paint", ms("first-contentful-paint"), 3500, " ms");
+            check("largest-contentful-paint", ms("largest-contentful-paint"), 4000, " ms");
+            check("total-blocking-time", ms("total-blocking-time"), 400, " ms");
+            check("cumulative-layout-shift", Math.round((r.audits["cumulative-layout-shift"]?.numericValue ?? 0) * 100) / 100, 0.1, "");
+
+            if (bad) process.exit(1);
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: /tmp/lighthouse.report.html
+          retention-days: 7
+
   audit:
     name: dependency audit
     runs-on: ubuntu-latest

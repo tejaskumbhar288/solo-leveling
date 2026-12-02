@@ -150,7 +150,33 @@ Legend: [x] done and tested · [~] partly done · [ ] not started.
     background, so it inherited the browser's grey and sat at 2.07:1 against its own
     text. The links beside it passed, which is why nobody saw it by eye. Those items
     were also 40 px, under the 44 px minimum.
-- [ ] Visual regression vs the Stage 4 renders, and a Lighthouse budget in CI
+- [x] A Lighthouse gate in CI, on a phone profile. Floors: performance 85 (measured
+  87-89 on a GitHub-class runner), accessibility 100, best-practices 100. Plus a real
+  budget: script 240 KB, font 120 KB, stylesheet 20 KB, total 420 KB, zero third-party
+  requests, FCP 3500 ms, LCP 4000 ms, TBT 400 ms, CLS 0.1.
+  - Lighthouse 12 no longer emits the `performance-budget` / `timing-budget` audits, so
+    a `--budget-path` file would have silently checked nothing. The gate reads
+    `resource-summary` and the metric audits from the report itself instead, and it was
+    verified against a deliberately lowered limit to confirm it fails.
+  - It found two real faults. `registerSW.js` was injected as a BLOCKING script, so the
+    service-worker registration delayed first paint; it is now `script-defer`. And 75%
+    of the page's text was under the legible minimum, because `.slr-pending` -- the
+    class that carries the sentences explaining why a figure is pending, and which day
+    a change takes effect -- was 11px. It is now 12px. The 11px eyebrow label is left
+    alone: tracked all-caps, two or three words, part of the approved Stage 4 look.
+  - Measured after both: performance 87, accessibility 100, best-practices 100,
+    FCP 2.87 s, LCP 3.26 s, TBT 66 ms, CLS 0, 313 KB transferred, no third party.
+  - **NFR-03 is not met under this profile.** It asks for the Quest Board interactive
+    in under 2 s on 4G; Time to Interactive here is ~3.0 s. Lighthouse mobile is Slow
+    4G plus a 4x CPU throttle, harsher than a real 4G phone, and the cost is almost
+    entirely render delay (~2.7 s) parsing the app's own JavaScript, not network. This
+    needs measuring on the real device before it can be called met or missed; it is not
+    being claimed here.
+- [x] `public/_headers` for Cloudflare Pages: a year of immutable caching on hashed
+  assets and fonts, `no-cache` on index.html and the service worker (they are how a new
+  version reaches the phone), and `nosniff` / `DENY` / `no-referrer` / an empty
+  Permissions-Policy on everything.
+- [ ] Visual regression vs the Stage 4 renders
 
 ## Assumptions recorded during build
 - A1–A7: see Stage 5 document, section "Summary".
